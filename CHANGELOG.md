@@ -1,3 +1,10 @@
+# [1.47.0](https://github.com/coelhoadler/meu-cofrin/compare/v1.46.0...v1.47.0) (2026-11-28)
+
+
+### Features
+
+* add dashboard component and Firebase cloud functions configuration ([5390a1c](https://github.com/coelhoadler/meu-cofrin/commit/5390a1cd8d348b40af8ec7066634993c39b585d7))
+
 # [1.46.0](https://github.com/coelhoadler/meu-cofrin/compare/v1.45.0...v1.46.0) (2026-11-28)
 
 
