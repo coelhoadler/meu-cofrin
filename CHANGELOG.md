@@ -1,3 +1,10 @@
+# [1.46.0](https://github.com/coelhoadler/meu-cofrin/compare/v1.45.0...v1.46.0) (2026-11-28)
+
+
+### Features
+
+* implement WebAuthn support for user authentication and passkeys ([0a0403a](https://github.com/coelhoadler/meu-cofrin/commit/0a0403ae030229d8ec7b6451c71ac07110769991))
+
 # [1.45.0](https://github.com/coelhoadler/meu-cofrin/compare/v1.44.2...v1.45.0) (2026-10-31)
 
 
