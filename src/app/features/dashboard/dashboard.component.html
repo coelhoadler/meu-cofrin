@@ -151,9 +151,15 @@
                   }
                   @if (item.isRecorrente) {
                   <span
-                    class="flex items-center gap-1 px-1.5 py-0.5 mr-4 bg-[#421b7b]/10 dark:bg-[#a78bfa]/10 text-[#421b7b] dark:text-[#a78bfa] rounded text-[6px] md:text-[8px] font-bold uppercase tracking-wider">
+                    class="flex items-center gap-1 px-1.5 py-0.5 bg-[#421b7b]/10 dark:bg-[#a78bfa]/10 text-[#421b7b] dark:text-[#a78bfa] rounded text-[6px] md:text-[8px] font-bold uppercase tracking-wider">
                     <span class="material-symbols-outlined">autorenew</span>
                     <p class="hidden md:block">Recorrente</p>
+                  </span>
+                  }
+                  @if (item.descricao) {
+                  <span [title]="item.descricao"
+                    class="flex items-center px-1.5 py-0.5 bg-[#421b7b]/10 dark:bg-[#a78bfa]/10 text-[#421b7b] dark:text-[#a78bfa] rounded text-[8px] font-bold uppercase tracking-wider">
+                    + descrição
                   </span>
                   }
                   @if (item.reciboUrl) {
@@ -164,8 +170,7 @@
                 </div>
                 <span class="text-xs font-medium text-slate-400 dark:text-slate-500 mt-0.5">{{
                   item.categoria
-                  }} {{ (item.descricao) ? `- Desc: ${item.descricao}`: ''}}
-                </span>
+                  }}</span>
               </div>
             </td>
             <td class="py-4 text-right font-semibold pr-2"
