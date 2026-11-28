@@ -162,11 +162,10 @@
                     title="Ver recibo">image</span>
                   }
                 </div>
-                @if (item.categoria) {
                 <span class="text-xs font-medium text-slate-400 dark:text-slate-500 mt-0.5">{{
                   item.categoria
-                  }}</span>
-                }
+                  }} {{ (item.descricao) ? `- Desc: ${item.descricao}`: ''}}
+                </span>
               </div>
             </td>
             <td class="py-4 text-right font-semibold pr-2"

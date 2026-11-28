@@ -74,20 +74,24 @@ export class PerfilSegurancaComponent implements OnInit {
         await this.webauthnService.registerPasskey();
         this.successMessage.emit('Biometria habilitada com sucesso!');
         localStorage.setItem('biometricsEnabled', 'true');
-        const email = this.user()?.email;
-        if (email) {
-          localStorage.setItem('biometricEmail', email);
+          const currentUser = this.user();
+          if (currentUser?.email) {
+            localStorage.setItem('biometricEmail', currentUser.email);
+          }
+          if (currentUser?.uid) {
+            localStorage.setItem('biometricUid', currentUser.uid);
+          }
+        } catch (error: any) {
+          console.error(error);
+          this.biometricsEnabled.set(previousState);
+          this.errorMessage.emit(error.message || 'Erro ao habilitar biometria.');
+          localStorage.setItem('biometricsEnabled', 'false');
         }
-      } catch (error: any) {
-        console.error(error);
-        this.biometricsEnabled.set(previousState);
-        this.errorMessage.emit(error.message || 'Erro ao habilitar biometria.');
+      } else {
         localStorage.setItem('biometricsEnabled', 'false');
+        localStorage.removeItem('biometricEmail');
+        localStorage.removeItem('biometricUid');
+        this.successMessage.emit('Biometria desabilitada para este dispositivo.');
       }
-    } else {
-      localStorage.setItem('biometricsEnabled', 'false');
-      localStorage.removeItem('biometricEmail');
-      this.successMessage.emit('Biometria desabilitada para este dispositivo.');
     }
   }
-}

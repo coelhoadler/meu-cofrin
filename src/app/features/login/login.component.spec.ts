@@ -34,7 +34,8 @@ describe('LoginComponent (Área Pessoal)', () => {
 
     webauthnServiceMock = {
       isAvailable: vi.fn().mockResolvedValue(false),
-      authenticateWithPasskey: vi.fn().mockResolvedValue(true),
+      prefetchAuthenticationOptions: vi.fn().mockResolvedValue({ options: { challenge: '123' }, uid: 'user_pessoal_123' }),
+      authenticateWithPasskey: vi.fn().mockResolvedValue({ user: { uid: 'user_pessoal_123' } }),
     };
 
     await TestBed.configureTestingModule({
@@ -119,5 +120,17 @@ describe('LoginComponent (Área Pessoal)', () => {
     expect(authServiceMock.logout).toHaveBeenCalled();
     expect(component.errorMessage()).toContain('Esta conta é corporativa');
     expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('deve fazer prefetch das opções biométricas ao avançar para a etapa 2 com biometria ativa', async () => {
+    component.isLoginMode.set(true);
+    component.loginStep.set(1);
+    component.hasBiometricsConfigured.set(true);
+    component.loginForm.patchValue({ email: 'usuario@pessoal.com' });
+
+    await component.onSubmit();
+
+    expect(component.loginStep()).toBe(2);
+    expect(webauthnServiceMock.prefetchAuthenticationOptions).toHaveBeenCalledWith('usuario@pessoal.com');
   });
 });

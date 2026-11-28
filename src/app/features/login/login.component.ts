@@ -53,6 +53,11 @@ export class LoginComponent implements OnInit {
         this.loginForm.patchValue({ email: lastEmail });
         this.loginStep.set(2);
       }
+
+      const biometricEmail = lastEmail || localStorage.getItem('biometricEmail');
+      if (this.hasBiometricsConfigured() && biometricEmail) {
+        this.webauthnService.prefetchAuthenticationOptions?.(biometricEmail)?.catch(() => { });
+      }
     }
     setTimeout(() => {
       if (this.loginStep() === 1) {
@@ -100,6 +105,10 @@ export class LoginComponent implements OnInit {
         return;
       }
       this.loginStep.set(2);
+      const typedEmail = this.loginForm.get('email')?.value;
+      if (this.hasBiometricsConfigured() && typedEmail) {
+        this.webauthnService.prefetchAuthenticationOptions?.(typedEmail)?.catch(() => { });
+      }
       setTimeout(() => {
         document.getElementById('password')?.focus();
       }, 0);
@@ -163,9 +172,12 @@ export class LoginComponent implements OnInit {
     this.isLoading.set(true);
 
     try {
-      await this.webauthnService.authenticateWithPasskey(email);
+      const authResult = await this.webauthnService.authenticateWithPasskey(email);
 
-      const currentUser = await this.authService.getCurrentUserAsync();
+      const currentUser =
+        authResult && typeof authResult === 'object' && 'user' in authResult
+          ? authResult.user
+          : await this.authService.getCurrentUserAsync();
       if (currentUser) {
         const isEmpresa = await this.authService.isEmpresaAccount(currentUser.uid);
         if (isEmpresa) {
