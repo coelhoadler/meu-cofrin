@@ -1,6 +1,7 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
+import { formatarValorConta } from "../utils/formatacao";
 
 export const notificarContasVencendo = onSchedule({
   schedule: "0 11 * * *",
@@ -38,7 +39,7 @@ export const notificarContasVencendo = onSchedule({
     for (const doc of snapshot.docs) {
       const conta = doc.data();
       const nomeConta = conta.nome || "Conta";
-      const valor = conta.valor || 0;
+      const valorFormatado = formatarValorConta(conta.valor);
 
       // A coleção de contas fica em users/{userId}/contas/{contaId}
       // O parent do documento da conta é a subcoleção "contas", o parent dessa subcoleção é o documento do usuário
@@ -59,7 +60,7 @@ export const notificarContasVencendo = onSchedule({
         mensagens.push({
           notification: {
             title: "Conta vencendo amanhã! 🚨",
-            body: `Lembrete: Sua conta de ${nomeConta} no valor de R$ ${valor} vence amanhã.`,
+            body: `Lembrete: Sua conta de ${nomeConta} no valor de ${valorFormatado} vence amanhã.`,
           },
           token: token,
         });

@@ -3,6 +3,7 @@ import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import { defineSecret } from "firebase-functions/params";
 import * as postmark from "postmark";
+import { formatarMoeda, formatarValorConta, parseValorConta } from "../utils/formatacao";
 
 const emailApiKey = defineSecret("POSTMARK_MEU_COFRIN_SERVER_TOKEN");
 
@@ -79,13 +80,10 @@ export const enviarResumoMovimentacoes = onSchedule({
       contasSnapshot.docs.forEach(contaDoc => {
         const conta = contaDoc.data();
 
-        // Conversão de valor (baseado na sua utils)
+        // Conversão de valor padronizada
         if (conta.valor) {
-          let cleanValue = String(conta.valor).trim().replace(/R\$\s?/g, '');
-          cleanValue = cleanValue.replace(/\./g, '').replace(',', '.');
-          const numValue = parseFloat(cleanValue);
-
-          if (!isNaN(numValue)) {
+          const numValue = parseValorConta(conta.valor);
+          if (numValue > 0) {
             if (conta.tipo === 'Despesa') {
               totalDespesas += numValue;
             } else if (conta.tipo === 'Receita') {
@@ -106,7 +104,7 @@ export const enviarResumoMovimentacoes = onSchedule({
 
         transacoes.push({
           nome: conta.nome || conta.descricao || 'Sem Nome',
-          valor: conta.valor, // Mantendo a string original "1.500,00"
+          valor: formatarValorConta(conta.valor),
           tipo: conta.tipo,
           status: conta.statusPago ? 'Paga' : 'Pendente',
           statusPago: conta.statusPago || false,
@@ -127,10 +125,6 @@ export const enviarResumoMovimentacoes = onSchedule({
 
       // Priorizar contas não pagas. Se não atingir 5, preenche com as pagas
       const ultimasTransacoes = [...contasNaoPagas, ...contasPagas].slice(0, 5);
-
-      const formatarMoeda = (valor: number) => {
-        return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      };
 
       const saldo = totalReceitas - totalDespesas;
 

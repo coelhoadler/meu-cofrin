@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import { calcularResumoMensal } from "./calcularResumoMensal";
+import { formatarValorConta } from "./formatacao";
 
 export interface ItemContaRelatorio {
   nome: string;
@@ -104,12 +105,14 @@ export async function replicarContasRecorrentesUsuario(
     const diaAjustado = Math.min(diaOriginal, ultimoDiaDestino);
     const chaveComparacao = `${String(conta.nome || "").trim().toLowerCase()}_${diaAjustado}`;
 
+    const valorPadronizado = conta.valor ? formatarValorConta(conta.valor) : null;
+
     if (chavesDestinoExistentes.has(chaveComparacao)) {
       totalDuplicadasIgnoradas++;
       relatorioContas.push({
         nome: conta.nome || "Sem nome",
         tipo: conta.tipo || "Despesa",
-        valor: conta.valor || null,
+        valor: valorPadronizado,
         diaVencimentoOriginal: diaOriginal,
         diaVencimentoAjustado: diaAjustado,
         status: "IGNORADA_DUPLICADA",
@@ -128,7 +131,8 @@ export async function replicarContasRecorrentesUsuario(
       statusPago: false,
       dataPagamento: null,
       reciboUrl: "",
-      valorAntigo: conta.valor || null,
+      valor: valorPadronizado,
+      valorAntigo: valorPadronizado,
       isRecorrente: true,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     };
@@ -144,7 +148,7 @@ export async function replicarContasRecorrentesUsuario(
     relatorioContas.push({
       nome: conta.nome || "Sem nome",
       tipo: conta.tipo || "Despesa",
-      valor: conta.valor || null,
+      valor: valorPadronizado,
       diaVencimentoOriginal: diaOriginal,
       diaVencimentoAjustado: diaAjustado,
       status: dryRun ? "SIMULADA" : "CRIADA",

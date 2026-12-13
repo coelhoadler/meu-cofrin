@@ -13,7 +13,7 @@ import { TourService } from '../../core/services/tour.service';
 import { LayoutService } from '../../core/services/layout.service';
 import { UserPreferencesService } from '../../core/services/user-preferences.service';
 import { Variacao } from '../../core/models/resumo-mensal.model';
-import { formatDataVencimento, formatDataPagamento } from '../../core/utils/formatacao.utils';
+import { formatDataVencimento, formatDataPagamento, formatarValorConta } from '../../core/utils/formatacao.utils';
 
 import { FinanceiroCalculoService } from './services/financeiro-calculo.service';
 import { ReplicarMesService, ContaReplicavel } from './services/replicar-mes.service';
@@ -381,6 +381,7 @@ export class DashboardComponent implements AfterViewInit {
 
   formatDataVencimento = formatDataVencimento;
   formatDataPagamento = formatDataPagamento;
+  formatarValorConta = formatarValorConta;
 
   getRowClass(item: Conta): string {
     if (item.statusPago || item.tipo === 'Receita') {

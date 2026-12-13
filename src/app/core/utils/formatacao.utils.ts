@@ -4,22 +4,33 @@
 
 /**
  * Converte valor numérico ou string com formatação BRL para número float.
- * Suporta formatos: 1234.56, "1.234,56", "R$ 1.234,56", etc.
+ * Suporta formatos: 1234.56, "1.234,56", "3500,00", "R$ 1.234,56", "R$ 30", etc.
  */
 export function parseFloatValor(valor: string | number | null | undefined): number {
   if (!valor) return 0;
-  if (typeof valor === 'number') return valor;
+  if (typeof valor === 'number') return Number.isFinite(valor) ? valor : 0;
   const str = valor.toString();
-  const cleanValue = str.replace(/\./g, '').replace(',', '.').replace('R$', '').trim();
+  const cleanValue = str.replace(/\./g, '').replace(',', '.').replace(/R\$\s?/g, '').trim();
   const numValue = parseFloat(cleanValue);
   return isNaN(numValue) ? 0 : numValue;
 }
 
 /**
- * Formata um número para a moeda brasileira (BRL).
+ * Formata um número para a moeda brasileira (BRL) com espaço regular após "R$".
  */
 export function formatarMoeda(valor: number): string {
-  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const safeValor = Number.isFinite(valor) ? valor : 0;
+  return safeValor
+    .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+    .replace(/\u00A0/g, ' ');
+}
+
+/**
+ * Formata qualquer representação de valor de conta (string mascarada, string crua ou número)
+ * no padrão monetário brasileiro (ex: "3500,00" -> "R$ 3.500,00", "R$ 30" -> "R$ 30,00").
+ */
+export function formatarValorConta(valor: string | number | null | undefined): string {
+  return formatarMoeda(parseFloatValor(valor));
 }
 
 /**

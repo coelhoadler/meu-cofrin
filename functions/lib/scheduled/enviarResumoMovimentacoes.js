@@ -6,6 +6,7 @@ const admin = require("firebase-admin");
 const logger = require("firebase-functions/logger");
 const params_1 = require("firebase-functions/params");
 const postmark = require("postmark");
+const formatacao_1 = require("../utils/formatacao");
 const emailApiKey = (0, params_1.defineSecret)("POSTMARK_MEU_COFRIN_SERVER_TOKEN");
 /**
  * Cloud Function agendada para rodar dias 15 e no último dia do mês às 10:00 BRT.
@@ -65,12 +66,10 @@ exports.enviarResumoMovimentacoes = (0, scheduler_1.onSchedule)({
             const transacoes = [];
             contasSnapshot.docs.forEach(contaDoc => {
                 const conta = contaDoc.data();
-                // Conversão de valor (baseado na sua utils)
+                // Conversão de valor padronizada
                 if (conta.valor) {
-                    let cleanValue = String(conta.valor).trim().replace(/R\$\s?/g, '');
-                    cleanValue = cleanValue.replace(/\./g, '').replace(',', '.');
-                    const numValue = parseFloat(cleanValue);
-                    if (!isNaN(numValue)) {
+                    const numValue = (0, formatacao_1.parseValorConta)(conta.valor);
+                    if (numValue > 0) {
                         if (conta.tipo === 'Despesa') {
                             totalDespesas += numValue;
                         }
@@ -89,7 +88,7 @@ exports.enviarResumoMovimentacoes = (0, scheduler_1.onSchedule)({
                 }
                 transacoes.push({
                     nome: conta.nome || conta.descricao || 'Sem Nome',
-                    valor: conta.valor,
+                    valor: (0, formatacao_1.formatarValorConta)(conta.valor),
                     tipo: conta.tipo,
                     status: conta.statusPago ? 'Paga' : 'Pendente',
                     statusPago: conta.statusPago || false,
@@ -107,9 +106,6 @@ exports.enviarResumoMovimentacoes = (0, scheduler_1.onSchedule)({
             contasPagas.sort((a, b) => b.diaVencimento - a.diaVencimento);
             // Priorizar contas não pagas. Se não atingir 5, preenche com as pagas
             const ultimasTransacoes = [...contasNaoPagas, ...contasPagas].slice(0, 5);
-            const formatarMoeda = (valor) => {
-                return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            };
             const saldo = totalReceitas - totalDespesas;
             try {
                 const authUser = await admin.auth().getUser(userId);
@@ -128,9 +124,9 @@ exports.enviarResumoMovimentacoes = (0, scheduler_1.onSchedule)({
                             texto_introdutorio: textoIntrodutorio,
                             primeiro_nome: primeiroNome,
                             mes_ano: mesAnoFormatado,
-                            total_receitas: formatarMoeda(totalReceitas),
-                            total_despesas: formatarMoeda(totalDespesas),
-                            saldo: formatarMoeda(saldo),
+                            total_receitas: (0, formatacao_1.formatarMoeda)(totalReceitas),
+                            total_despesas: (0, formatacao_1.formatarMoeda)(totalDespesas),
+                            saldo: (0, formatacao_1.formatarMoeda)(saldo),
                             transacoes: ultimasTransacoes,
                             ano_atual: ano,
                             unsubscribe: unsubscribeUrl,

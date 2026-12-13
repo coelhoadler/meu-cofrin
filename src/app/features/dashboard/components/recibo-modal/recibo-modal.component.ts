@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { Conta } from '../../../../core/models/conta.model';
-import { formatDataVencimento } from '../../../../core/utils/formatacao.utils';
+import { formatDataVencimento, formatarValorConta } from '../../../../core/utils/formatacao.utils';
 
 @Component({
   selector: 'app-recibo-modal',
@@ -26,7 +26,7 @@ import { formatDataVencimento } from '../../../../core/utils/formatacao.utils';
           </div>
           <div class="text-right">
             <p class="font-bold text-lg" [ngClass]="c.tipo === 'Receita' ? 'text-emerald-600' : 'text-rose-500'">
-              {{ c.tipo === 'Receita' ? '+ ' : '- ' }}{{ c.valor }}
+              {{ c.tipo === 'Receita' ? '+ ' : '- ' }}{{ formatValor(c.valor) }}
             </p>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Venc: {{ formatVencimento(c) }}</p>
           </div>
@@ -57,4 +57,5 @@ export class ReciboModalComponent {
   imageError = output<void>();
 
   formatVencimento = formatDataVencimento;
+  formatValor = formatarValorConta;
 }

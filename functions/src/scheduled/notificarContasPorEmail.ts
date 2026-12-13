@@ -3,6 +3,7 @@ import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import { defineSecret } from "firebase-functions/params";
 import * as postmark from "postmark";
+import { formatarValorConta } from "../utils/formatacao";
 
 const emailApiKey = defineSecret("POSTMARK_MEU_COFRIN_SERVER_TOKEN");
 
@@ -63,11 +64,7 @@ export const notificarContasPorEmail = onSchedule({
 
         const conta = doc.data();
         const nomeConta = conta.nome || "Conta";
-        const valorNumerico = Number(conta.valor?.replace('R$', '').replace('.', '').replace(',', '.').trim()) || 0;
-        const valorFormatado = new Intl.NumberFormat('pt-BR', {
-          style: 'currency',
-          currency: 'BRL'
-        }).format(valorNumerico);
+        const valorFormatado = formatarValorConta(conta.valor);
 
         const userId = doc.ref.parent.parent?.id;
         if (!userId) continue;
