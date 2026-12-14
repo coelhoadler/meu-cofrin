@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ContaService } from '../../../core/services/conta.service';
 import { Conta } from '../../../core/models/conta.model';
+import { formatarValorConta } from '../../../core/utils/formatacao.utils';
 
 export type ContaReplicavel = Conta & {
   existsInDestino?: boolean;
@@ -47,7 +48,9 @@ export class ReplicarMesService {
       novaConta.statusPago = false;
       novaConta.dataPagamento = null;
       novaConta.reciboUrl = '';
-      novaConta.valorAntigo = conta.valor;
+      const valorFormatado = conta.valor ? formatarValorConta(conta.valor) : conta.valor;
+      novaConta.valor = valorFormatado;
+      novaConta.valorAntigo = valorFormatado;
 
       return this.contaService.addConta(novaConta);
     });

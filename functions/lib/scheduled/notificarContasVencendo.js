@@ -4,6 +4,7 @@ exports.notificarContasVencendo = void 0;
 const scheduler_1 = require("firebase-functions/v2/scheduler");
 const admin = require("firebase-admin");
 const logger = require("firebase-functions/logger");
+const formatacao_1 = require("../utils/formatacao");
 exports.notificarContasVencendo = (0, scheduler_1.onSchedule)({
     schedule: "0 11 * * *",
     timeZone: "America/Sao_Paulo",
@@ -34,7 +35,7 @@ exports.notificarContasVencendo = (0, scheduler_1.onSchedule)({
         for (const doc of snapshot.docs) {
             const conta = doc.data();
             const nomeConta = conta.nome || "Conta";
-            const valor = conta.valor || 0;
+            const valorFormatado = (0, formatacao_1.formatarValorConta)(conta.valor);
             // A coleção de contas fica em users/{userId}/contas/{contaId}
             // O parent do documento da conta é a subcoleção "contas", o parent dessa subcoleção é o documento do usuário
             const userId = (_a = doc.ref.parent.parent) === null || _a === void 0 ? void 0 : _a.id;
@@ -53,7 +54,7 @@ exports.notificarContasVencendo = (0, scheduler_1.onSchedule)({
                 mensagens.push({
                     notification: {
                         title: "Conta vencendo amanhã! 🚨",
-                        body: `Lembrete: Sua conta de ${nomeConta} no valor de R$ ${valor} vence amanhã.`,
+                        body: `Lembrete: Sua conta de ${nomeConta} no valor de ${valorFormatado} vence amanhã.`,
                     },
                     token: token,
                 });

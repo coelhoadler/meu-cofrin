@@ -77,4 +77,41 @@ describe('DashboardComponent', () => {
     expect(mockMessagingService.requestPermissionAndGetToken).not.toHaveBeenCalled();
     expect(mockMessagingService.listenForMessages).not.toHaveBeenCalled();
   });
+
+  it('deve formatar corretamente valores de contas parceladas e sem centavos na tabela', async () => {
+    mockContaService.getContasByMesReferencia.mockResolvedValue([
+      {
+        id: 'c1',
+        nome: 'Abatimento Summer (1/2)',
+        tipo: 'Despesa',
+        mesReferencia: component.selectedMesRef(),
+        diaVencimento: 10,
+        statusPago: false,
+        valor: '3500,00',
+        categoria: 'Moradia',
+        parcelamentoId: 'parc_1',
+        numeroParcela: 1,
+        totalParcelas: 2,
+      },
+      {
+        id: 'c2',
+        nome: 'Vale transporte',
+        tipo: 'Despesa',
+        mesReferencia: component.selectedMesRef(),
+        diaVencimento: 15,
+        statusPago: false,
+        valor: 'R$ 30',
+        categoria: 'Transporte',
+      },
+    ]);
+
+    await component.loadLancamentos(component.selectedMesRef());
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent || '';
+    expect(text).toContain('R$ 3.500,00');
+    expect(text).toContain('R$ 30,00');
+    expect(text).not.toContain('- 3500,00');
+  });
 });

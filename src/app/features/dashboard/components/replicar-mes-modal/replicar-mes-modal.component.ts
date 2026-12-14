@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DatePickerModule } from 'primeng/datepicker';
 import { ContaReplicavel } from '../../services/replicar-mes.service';
+import { formatarValorConta } from '../../../../core/utils/formatacao.utils';
 
 @Component({
   selector: 'app-replicar-mes-modal',
@@ -123,7 +124,7 @@ import { ContaReplicavel } from '../../services/replicar-mes.service';
                   </div>
 
                   <div class="font-bold pr-2" [ngClass]="conta.tipo === 'Receita' ? 'text-emerald-600' : 'text-red-500'">
-                    R$ {{ conta.valor }}
+                    {{ formatValor(conta.valor) }}
                   </div>
                 </li>
                 }
@@ -166,6 +167,8 @@ export class ReplicarMesModalComponent {
   toggleAll = output<void>();
   toggleConta = output<ContaReplicavel>();
   confirm = output<void>();
+
+  formatValor = formatarValorConta;
 
   formatDateName(date: Date | null): string {
     if (!date) return '';

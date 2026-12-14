@@ -4,6 +4,7 @@ exports.replicarContasRecorrentesUsuario = exports.getMesesReferenciaPadrao = vo
 const admin = require("firebase-admin");
 const logger = require("firebase-functions/logger");
 const calcularResumoMensal_1 = require("./calcularResumoMensal");
+const formatacao_1 = require("./formatacao");
 /**
  * Calcula os meses de referência padrão e verifica se a data informada
  * (no fuso horário de São Paulo) corresponde ao penúltimo dia do mês.
@@ -66,12 +67,13 @@ async function replicarContasRecorrentesUsuario(db, userId, mesOrigem, mesDestin
         const diaOriginal = Number(conta.diaVencimento) || 1;
         const diaAjustado = Math.min(diaOriginal, ultimoDiaDestino);
         const chaveComparacao = `${String(conta.nome || "").trim().toLowerCase()}_${diaAjustado}`;
+        const valorPadronizado = conta.valor ? (0, formatacao_1.formatarValorConta)(conta.valor) : null;
         if (chavesDestinoExistentes.has(chaveComparacao)) {
             totalDuplicadasIgnoradas++;
             relatorioContas.push({
                 nome: conta.nome || "Sem nome",
                 tipo: conta.tipo || "Despesa",
-                valor: conta.valor || null,
+                valor: valorPadronizado,
                 diaVencimentoOriginal: diaOriginal,
                 diaVencimentoAjustado: diaAjustado,
                 status: "IGNORADA_DUPLICADA",
@@ -81,7 +83,7 @@ async function replicarContasRecorrentesUsuario(db, userId, mesOrigem, mesDestin
         }
         // Registra no conjunto para não permitir duplicatas no mesmo lote
         chavesDestinoExistentes.add(chaveComparacao);
-        const novaConta = Object.assign(Object.assign({}, conta), { mesReferencia: mesDestino, diaVencimento: diaAjustado, statusPago: false, dataPagamento: null, reciboUrl: "", valorAntigo: conta.valor || null, isRecorrente: true, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+        const novaConta = Object.assign(Object.assign({}, conta), { mesReferencia: mesDestino, diaVencimento: diaAjustado, statusPago: false, dataPagamento: null, reciboUrl: "", valor: valorPadronizado, valorAntigo: valorPadronizado, isRecorrente: true, createdAt: admin.firestore.FieldValue.serverTimestamp() });
         // Remover identificadores de instância anterior
         delete novaConta.id;
         delete novaConta.parcelamentoId;
@@ -91,7 +93,7 @@ async function replicarContasRecorrentesUsuario(db, userId, mesOrigem, mesDestin
         relatorioContas.push({
             nome: conta.nome || "Sem nome",
             tipo: conta.tipo || "Despesa",
-            valor: conta.valor || null,
+            valor: valorPadronizado,
             diaVencimentoOriginal: diaOriginal,
             diaVencimentoAjustado: diaAjustado,
             status: dryRun ? "SIMULADA" : "CRIADA",

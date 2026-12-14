@@ -6,6 +6,7 @@ const admin = require("firebase-admin");
 const logger = require("firebase-functions/logger");
 const params_1 = require("firebase-functions/params");
 const postmark = require("postmark");
+const formatacao_1 = require("../utils/formatacao");
 const emailApiKey = (0, params_1.defineSecret)("POSTMARK_MEU_COFRIN_SERVER_TOKEN");
 exports.notificarContasPorEmail = (0, scheduler_1.onSchedule)({
     schedule: "0 6 * * *",
@@ -49,19 +50,15 @@ exports.notificarContasPorEmail = (0, scheduler_1.onSchedule)({
         const authCache = new Map();
         const docsIdEnviados = new Set();
         const processarDocumentos = async (docs, vencimentoTexto) => {
-            var _a, _b;
+            var _a;
             for (const doc of docs) {
                 if (docsIdEnviados.has(doc.id))
                     continue;
                 docsIdEnviados.add(doc.id);
                 const conta = doc.data();
                 const nomeConta = conta.nome || "Conta";
-                const valorNumerico = Number((_a = conta.valor) === null || _a === void 0 ? void 0 : _a.replace('R$', '').replace('.', '').replace(',', '.').trim()) || 0;
-                const valorFormatado = new Intl.NumberFormat('pt-BR', {
-                    style: 'currency',
-                    currency: 'BRL'
-                }).format(valorNumerico);
-                const userId = (_b = doc.ref.parent.parent) === null || _b === void 0 ? void 0 : _b.id;
+                const valorFormatado = (0, formatacao_1.formatarValorConta)(conta.valor);
+                const userId = (_a = doc.ref.parent.parent) === null || _a === void 0 ? void 0 : _a.id;
                 if (!userId)
                     continue;
                 let authData = authCache.get(userId);

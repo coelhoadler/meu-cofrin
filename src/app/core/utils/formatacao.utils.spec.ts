@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   parseFloatValor,
   formatarMoeda,
+  formatarValorConta,
   formatDataVencimento,
   formatDataPagamento,
   converterParaDate,
@@ -14,16 +15,34 @@ describe('formatacao.utils', () => {
     it('deve converter valores numéricos e strings formatadas em pt-BR', () => {
       expect(parseFloatValor(123.45)).toBe(123.45);
       expect(parseFloatValor('1.234,56')).toBe(1234.56);
+      expect(parseFloatValor('3500,00')).toBe(3500);
+      expect(parseFloatValor('R$ 30')).toBe(30);
+      expect(parseFloatValor('R$ 1.500')).toBe(1500);
       expect(parseFloatValor('R$ 10.599,00')).toBe(10599);
+      expect(parseFloatValor('R$\u00A03.500,00')).toBe(3500);
       expect(parseFloatValor(null)).toBe(0);
       expect(parseFloatValor(undefined)).toBe(0);
     });
   });
 
   describe('formatarMoeda', () => {
-    it('deve formatar número como moeda brasileira', () => {
-      const res = formatarMoeda(10599);
-      expect(res).toContain('10.599,00');
+    it('deve formatar número como moeda brasileira com espaço regular', () => {
+      expect(formatarMoeda(10599)).toBe('R$ 10.599,00');
+      expect(formatarMoeda(3500)).toBe('R$ 3.500,00');
+      expect(formatarMoeda(30)).toBe('R$ 30,00');
+      expect(formatarMoeda(0)).toBe('R$ 0,00');
+    });
+  });
+
+  describe('formatarValorConta', () => {
+    it('deve padronizar valores de parcelas sem máscara e valores sem centavos', () => {
+      expect(formatarValorConta('3500,00')).toBe('R$ 3.500,00');
+      expect(formatarValorConta('R$ 30')).toBe('R$ 30,00');
+      expect(formatarValorConta('R$ 1.500')).toBe('R$ 1.500,00');
+      expect(formatarValorConta('R$ 15.006,19')).toBe('R$ 15.006,19');
+      expect(formatarValorConta(3500)).toBe('R$ 3.500,00');
+      expect(formatarValorConta(null)).toBe('R$ 0,00');
+      expect(formatarValorConta('')).toBe('R$ 0,00');
     });
   });
 

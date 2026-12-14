@@ -13,7 +13,7 @@ import { NgxMaskDirective } from 'ngx-mask';
 import { Conta, ContaService } from '../../core/services/conta.service';
 import { Categoria, CategoriaService } from '../../core/services/categoria.service';
 import { NavigationHistoryService } from '../../core/services/navigation-history.service';
-import { parseFloatValor } from '../../core/utils/formatacao.utils';
+import { formatarMoeda, formatarValorConta, parseFloatValor } from '../../core/utils/formatacao.utils';
 import { DatePickerModule } from 'primeng/datepicker';
 import { CheckboxModule } from 'primeng/checkbox';
 import { SelectModule } from 'primeng/select';
@@ -206,7 +206,7 @@ export class NovaContaComponent implements OnInit {
             statusPago: conta.statusPago,
             isRecorrente: conta.isRecorrente || false,
             dataPagamento: dataPagDate as any,
-            valor: conta.valor?.toString().replace('.', ''),
+            valor: conta.valor ? this.parseFloatValor(conta.valor).toFixed(2).replace('.', ',') : '',
           });
 
           if (conta.valorAntigo) {
@@ -330,7 +330,7 @@ export class NovaContaComponent implements OnInit {
         dataPagamento: formattedDataPag,
         categoria: selectedCat?.nome || '',
         tipo: selectedCat?.tipo || 'Despesa',
-        valor: formValue.valor,
+        valor: formatarValorConta(formValue.valor),
       };
 
       delete contaData.categoriaId;
@@ -360,7 +360,7 @@ export class NovaContaComponent implements OnInit {
             diaVencimento: diaVenc,
             statusPago: p.isPago,
             isRecorrente: false,
-            valor: p.valorStr,
+            valor: formatarMoeda(p.valor),
             parcelamentoId: pId,
             numeroParcela: p.numero,
             totalParcelas: this.parcelas().length,
@@ -518,7 +518,7 @@ export class NovaContaComponent implements OnInit {
     } else {
       const diffTotal = total - sumFixed;
       if (Math.abs(diffTotal) > 0.05) {
-        this.errorMessage.set(`A soma das parcelas (R$ ${sumFixed.toFixed(2)}) diverge do total (R$ ${total.toFixed(2)}). Faltam R$ ${diffTotal.toFixed(2)}.`);
+        this.errorMessage.set(`A soma das parcelas (${formatarMoeda(sumFixed)}) diverge do total (${formatarMoeda(total)}). Faltam ${formatarMoeda(diffTotal)}.`);
       } else {
         this.errorMessage.set(null);
       }

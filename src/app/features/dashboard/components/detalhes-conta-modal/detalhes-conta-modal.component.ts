@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Conta } from '../../../../core/models/conta.model';
-import { formatDataVencimento, formatDataPagamento } from '../../../../core/utils/formatacao.utils';
+import { formatDataVencimento, formatDataPagamento, formatarValorConta } from '../../../../core/utils/formatacao.utils';
 
 @Component({
   selector: 'app-detalhes-conta-modal',
@@ -22,7 +22,7 @@ import { formatDataVencimento, formatDataPagamento } from '../../../../core/util
           <div>
             <h3 class="text-lg font-bold text-slate-800 dark:text-white">{{ c.nome }}</h3>
             <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-              {{ c.valor }} • Venc: {{ formatVencimento(c) }}
+              {{ formatValor(c.valor) }} • Venc: {{ formatVencimento(c) }}
             </p>
             @if (c.isRecorrente) {
             <p class="text-xs text-[#421b7b] dark:text-[#a78bfa] font-medium mt-1.5 flex items-center gap-1">
@@ -84,4 +84,5 @@ export class DetalhesContaModalComponent {
 
   formatVencimento = formatDataVencimento;
   formatPagamento = formatDataPagamento;
+  formatValor = formatarValorConta;
 }
