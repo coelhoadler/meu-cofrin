@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.calcularResumoMensal = void 0;
-const admin = require("firebase-admin");
+const firestore_1 = require("firebase-admin/firestore");
 async function calcularResumoMensal(db, userId, mesReferencia) {
     const contasSnapshot = await db.collection(`users/${userId}/contas`)
         .where("mesReferencia", "==", mesReferencia)
@@ -33,7 +33,7 @@ async function calcularResumoMensal(db, userId, mesReferencia) {
         totalDespesas,
         totalReceitas,
         saldo,
-        atualizadoEm: admin.firestore.FieldValue.serverTimestamp()
+        atualizadoEm: firestore_1.FieldValue.serverTimestamp()
     }, { merge: true });
 }
 exports.calcularResumoMensal = calcularResumoMensal;

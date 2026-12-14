@@ -1,5 +1,6 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
-import * as admin from "firebase-admin";
+import { getAuth } from "firebase-admin/auth";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import {
   generateRegistrationOptions,
   verifyRegistrationResponse,
@@ -19,12 +20,12 @@ export const generateRegistrationOptionsFn = onCall(async (request) => {
   const userId = request.auth.uid;
   const tokenEmail = request.auth.token?.email;
   const rpID = new URL(request.rawRequest.headers.origin || "http://localhost:4200").hostname;
-  const userDocRef = admin.firestore().collection("users").doc(userId);
+  const userDocRef = getFirestore().collection("users").doc(userId);
 
   // Busca passkeys existentes e (apenas se o token não trouxer o e-mail) os dados do usuário em paralelo
   const [credentialsSnap, userRecord] = await Promise.all([
     userDocRef.collection("passkeys").get(),
-    tokenEmail ? Promise.resolve(null) : admin.auth().getUser(userId),
+    tokenEmail ? Promise.resolve(null) : getAuth().getUser(userId),
   ]);
 
   const userName = tokenEmail || userRecord?.email || userId;
@@ -63,7 +64,7 @@ export const generateRegistrationOptionsFn = onCall(async (request) => {
     const userId = request.auth.uid;
     const response = request.data.response;
 
-    const userDocRef = admin.firestore().collection("users").doc(userId);
+    const userDocRef = getFirestore().collection("users").doc(userId);
     const userDoc = await userDocRef.get();
     const expectedChallenge = userDoc.data()?.currentChallenge;
 
@@ -95,18 +96,18 @@ export const generateRegistrationOptionsFn = onCall(async (request) => {
         ["internal"];
 
         // Grava a credencial e limpa o challenge em um único batch atômico
-        const batch = admin.firestore().batch();
+        const batch = getFirestore().batch();
         const passkeyDocRef = userDocRef.collection("passkeys").doc(credentialIdBase64url);
 
         batch.set(passkeyDocRef, {
           publicKey: Buffer.from(credential.publicKey).toString("base64"),
           counter: credential.counter,
           transports,
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          createdAt: FieldValue.serverTimestamp(),
         });
 
     batch.update(userDocRef, {
-            currentChallenge: admin.firestore.FieldValue.delete(),
+            currentChallenge: FieldValue.delete(),
           });
 
           await batch.commit();
@@ -128,7 +129,7 @@ export const generateRegistrationOptionsFn = onCall(async (request) => {
             let uid: string = providedUid;
             if (!uid) {
               try {
-                const user = await admin.auth().getUserByEmail(email);
+                const user = await getAuth().getUserByEmail(email);
                 uid = user.uid;
               } catch (error) {
                 throw new HttpsError("not-found", "User not found.");
@@ -136,7 +137,7 @@ export const generateRegistrationOptionsFn = onCall(async (request) => {
             }
 
             const rpID = new URL(request.rawRequest.headers.origin || "http://localhost:4200").hostname;
-            const userDocRef = admin.firestore().collection("users").doc(uid);
+            const userDocRef = getFirestore().collection("users").doc(uid);
 
             // Get user credentials
             let credentialsSnap = await userDocRef.collection("passkeys").get();
@@ -144,10 +145,10 @@ export const generateRegistrationOptionsFn = onCall(async (request) => {
             // Fallback caso o uid em cache local esteja desatualizado em relação ao e-mail informado
             if (credentialsSnap.empty && providedUid && email) {
               try {
-                const userByEmail = await admin.auth().getUserByEmail(email);
+                const userByEmail = await getAuth().getUserByEmail(email);
                 if (userByEmail.uid !== uid) {
                   uid = userByEmail.uid;
-                  credentialsSnap = await admin.firestore().collection("users").doc(uid).collection("passkeys").get();
+                  credentialsSnap = await getFirestore().collection("users").doc(uid).collection("passkeys").get();
                 }
               } catch {
                 // Mantém o fluxo normal se o e-mail não for encontrado
@@ -171,7 +172,7 @@ export const generateRegistrationOptionsFn = onCall(async (request) => {
               userVerification: "preferred",
             } as any);
 
-  await admin.firestore().collection("users").doc(uid).set({
+  await getFirestore().collection("users").doc(uid).set({
                 currentChallenge: options.challenge,
               }, { merge: true });
 
@@ -193,14 +194,14 @@ export const generateRegistrationOptionsFn = onCall(async (request) => {
                     throw new HttpsError("invalid-argument", "Email or UID is required.");
                   }
                   try {
-                    const user = await admin.auth().getUserByEmail(email);
+                    const user = await getAuth().getUserByEmail(email);
                     uid = user.uid;
                   } catch (error) {
                     throw new HttpsError("not-found", "User not found.");
                   }
                 }
 
-                const userDocRef = admin.firestore().collection("users").doc(uid);
+                const userDocRef = getFirestore().collection("users").doc(uid);
                 const credentialIdBase64url = response.id;
                 const credDocRef = userDocRef.collection("passkeys").doc(credentialIdBase64url);
 
@@ -244,17 +245,17 @@ export const generateRegistrationOptionsFn = onCall(async (request) => {
           }
 
           if (verification.verified && verification.authenticationInfo) {
-    const batch = admin.firestore().batch();
+    const batch = getFirestore().batch();
               batch.update(credDocRef, {
                 counter: verification.authenticationInfo.newCounter,
               });
     batch.update(userDocRef, {
-                  currentChallenge: admin.firestore.FieldValue.delete(),
+                  currentChallenge: FieldValue.delete(),
                 });
 
                 // Executa o commit no Firestore e a geração do Custom Token em paralelo
                 const [customToken] = await Promise.all([
-                  admin.auth().createCustomToken(uid),
+                  getAuth().createCustomToken(uid),
                   batch.commit(),
                 ]);
 

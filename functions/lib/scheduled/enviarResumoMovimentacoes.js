@@ -2,7 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.enviarResumoMovimentacoes = void 0;
 const scheduler_1 = require("firebase-functions/v2/scheduler");
-const admin = require("firebase-admin");
+const auth_1 = require("firebase-admin/auth");
+const firestore_1 = require("firebase-admin/firestore");
 const logger = require("firebase-functions/logger");
 const params_1 = require("firebase-functions/params");
 const postmark = require("postmark");
@@ -17,7 +18,7 @@ exports.enviarResumoMovimentacoes = (0, scheduler_1.onSchedule)({
     timeZone: "America/Sao_Paulo",
     secrets: [emailApiKey],
 }, async (event) => {
-    const db = admin.firestore();
+    const db = (0, firestore_1.getFirestore)();
     const dataAtual = new Date();
     const dia = dataAtual.getDate();
     const ano = dataAtual.getFullYear();
@@ -108,7 +109,7 @@ exports.enviarResumoMovimentacoes = (0, scheduler_1.onSchedule)({
             const ultimasTransacoes = [...contasNaoPagas, ...contasPagas].slice(0, 5);
             const saldo = totalReceitas - totalDespesas;
             try {
-                const authUser = await admin.auth().getUser(userId);
+                const authUser = await (0, auth_1.getAuth)().getUser(userId);
                 console.log("authUser", authUser);
                 console.log("userData", userData);
                 if (authUser.email) {

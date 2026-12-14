@@ -1,6 +1,6 @@
-import * as admin from "firebase-admin";
+import { FieldValue, Firestore } from "firebase-admin/firestore";
 
-export async function calcularResumoMensal(db: admin.firestore.Firestore, userId: string, mesReferencia: string) {
+export async function calcularResumoMensal(db: Firestore, userId: string, mesReferencia: string) {
   const contasSnapshot = await db.collection(`users/${userId}/contas`)
     .where("mesReferencia", "==", mesReferencia)
     .get();
@@ -36,6 +36,6 @@ export async function calcularResumoMensal(db: admin.firestore.Firestore, userId
     totalDespesas,
     totalReceitas,
     saldo,
-    atualizadoEm: admin.firestore.FieldValue.serverTimestamp()
+    atualizadoEm: FieldValue.serverTimestamp()
   }, { merge: true });
 }

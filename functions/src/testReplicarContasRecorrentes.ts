@@ -1,5 +1,5 @@
 import { onRequest } from "firebase-functions/v2/https";
-import * as admin from "firebase-admin";
+import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { getMesesReferenciaPadrao, replicarContasRecorrentesUsuario } from "./utils/replicarContasRecorrentes";
 
@@ -13,7 +13,7 @@ import { getMesesReferenciaPadrao, replicarContasRecorrentesUsuario } from "./ut
  * - Outro usuário/mês: GET /testReplicarContasRecorrentes?userId=XYZ&mesOrigem=2026-10&mesDestino=2026-11&dryRun=false
  */
 export const testReplicarContasRecorrentes = onRequest(async (req, res) => {
-  const db = admin.firestore();
+  const db = getFirestore();
 
   const targetUserId = (req.query.userId as string) || "CIcXBzimArUmXX0zsawodtzDszs2";
   const { mesOrigem: defaultMesOrigem, mesDestino: defaultMesDestino } = getMesesReferenciaPadrao();

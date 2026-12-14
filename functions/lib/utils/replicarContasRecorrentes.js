@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.replicarContasRecorrentesUsuario = exports.getMesesReferenciaPadrao = void 0;
-const admin = require("firebase-admin");
+const firestore_1 = require("firebase-admin/firestore");
 const logger = require("firebase-functions/logger");
 const calcularResumoMensal_1 = require("./calcularResumoMensal");
 const formatacao_1 = require("./formatacao");
@@ -83,7 +83,7 @@ async function replicarContasRecorrentesUsuario(db, userId, mesOrigem, mesDestin
         }
         // Registra no conjunto para não permitir duplicatas no mesmo lote
         chavesDestinoExistentes.add(chaveComparacao);
-        const novaConta = Object.assign(Object.assign({}, conta), { mesReferencia: mesDestino, diaVencimento: diaAjustado, statusPago: false, dataPagamento: null, reciboUrl: "", valor: valorPadronizado, valorAntigo: valorPadronizado, isRecorrente: true, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+        const novaConta = Object.assign(Object.assign({}, conta), { mesReferencia: mesDestino, diaVencimento: diaAjustado, statusPago: false, dataPagamento: null, reciboUrl: "", valor: valorPadronizado, valorAntigo: valorPadronizado, isRecorrente: true, createdAt: firestore_1.FieldValue.serverTimestamp() });
         // Remover identificadores de instância anterior
         delete novaConta.id;
         delete novaConta.parcelamentoId;

@@ -2,7 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.postmarkWebhook = exports.resubscribeFn = exports.unsubscribeFn = void 0;
 const https_1 = require("firebase-functions/v2/https");
-const admin = require("firebase-admin");
+const auth_1 = require("firebase-admin/auth");
+const firestore_1 = require("firebase-admin/firestore");
 const logger = require("firebase-functions/logger");
 const params_1 = require("firebase-functions/params");
 const postmark = require("postmark");
@@ -11,13 +12,13 @@ const emailApiKey = (0, params_1.defineSecret)("POSTMARK_MEU_COFRIN_SERVER_TOKEN
  * Função auxiliar para atualizar o status de notificação no Firestore para um e-mail.
  */
 async function atualizarStatusNotificacaoPorEmail(email, userId, habilitado) {
-    const db = admin.firestore();
+    const db = (0, firestore_1.getFirestore)();
     const normalizedEmail = email.toLowerCase().trim();
     let resolvedUserId = (userId === null || userId === void 0 ? void 0 : userId.trim()) || null;
     // 1. Se userId não foi fornecido, tenta buscar no Firebase Auth pelo e-mail
     if (!resolvedUserId) {
         try {
-            const authUser = await admin.auth().getUserByEmail(normalizedEmail).catch(() => null);
+            const authUser = await (0, auth_1.getAuth)().getUserByEmail(normalizedEmail).catch(() => null);
             if (authUser === null || authUser === void 0 ? void 0 : authUser.uid) {
                 resolvedUserId = authUser.uid;
             }
@@ -65,7 +66,7 @@ async function atualizarStatusNotificacaoPorEmail(email, userId, habilitado) {
         await unsubDocRef.set({
             email: normalizedEmail,
             userId: resolvedUserId,
-            unsubscribedAt: admin.firestore.FieldValue.serverTimestamp(),
+            unsubscribedAt: firestore_1.FieldValue.serverTimestamp(),
         }, { merge: true });
     }
 }

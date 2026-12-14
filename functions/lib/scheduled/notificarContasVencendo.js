@@ -2,7 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.notificarContasVencendo = void 0;
 const scheduler_1 = require("firebase-functions/v2/scheduler");
-const admin = require("firebase-admin");
+const firestore_1 = require("firebase-admin/firestore");
+const messaging_1 = require("firebase-admin/messaging");
 const logger = require("firebase-functions/logger");
 const formatacao_1 = require("../utils/formatacao");
 exports.notificarContasVencendo = (0, scheduler_1.onSchedule)({
@@ -10,7 +11,7 @@ exports.notificarContasVencendo = (0, scheduler_1.onSchedule)({
     timeZone: "America/Sao_Paulo",
 }, async (event) => {
     var _a;
-    const db = admin.firestore();
+    const db = (0, firestore_1.getFirestore)();
     // Como queremos avisar com 1 dia de antecedência, vamos olhar para o dia de amanhã.
     const amanha = new Date();
     amanha.setDate(amanha.getDate() + 1);
@@ -63,7 +64,7 @@ exports.notificarContasVencendo = (0, scheduler_1.onSchedule)({
         if (mensagens.length > 0) {
             // O sendEach pode enviar até 500 mensagens por vez
             // Para simplificar, assumimos que não vai passar de 500 no nosso cenário inicial
-            const responses = await admin.messaging().sendEach(mensagens);
+            const responses = await (0, messaging_1.getMessaging)().sendEach(mensagens);
             if (responses.failureCount > 0) {
                 responses.responses.forEach((resp, idx) => {
                     if (!resp.success) {
