@@ -1,3 +1,10 @@
+# [1.48.0](https://github.com/coelhoadler/meu-cofrin/compare/v1.47.0...v1.48.0) (2026-12-14)
+
+
+### Features
+
+* add scheduled email notifications and monthly summary features ([b99978b](https://github.com/coelhoadler/meu-cofrin/commit/b99978bc1019f237618a319824524b7abfc2ba62))
+
 # [1.47.0](https://github.com/coelhoadler/meu-cofrin/compare/v1.46.0...v1.47.0) (2026-11-28)
 
 
