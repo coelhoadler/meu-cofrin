@@ -1,3 +1,11 @@
+# [1.49.0](https://github.com/coelhoadler/meu-cofrin/compare/v1.48.0...v1.49.0) (2026-12-18)
+
+
+### Features
+
+* add WebAuthn authentication functions and auto-build predeploy hook ([6133678](https://github.com/coelhoadler/meu-cofrin/commit/6133678e7a880a9742cc37409420135859b4846c))
+* implement core authentication and session management services with tests ([3ed3284](https://github.com/coelhoadler/meu-cofrin/commit/3ed3284e16febf86404152a771a5b8e797beb9d0))
+
 # [1.48.0](https://github.com/coelhoadler/meu-cofrin/compare/v1.47.0...v1.48.0) (2026-12-14)
 
 
