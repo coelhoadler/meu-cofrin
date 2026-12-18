@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Auth, signInWithCustomToken } from '@angular/fire/auth';
 import { Functions, httpsCallable } from '@angular/fire/functions';
 import { startAuthentication } from '@simplewebauthn/browser';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { WebauthnService } from './webauthn.service';
 
 vi.mock('@angular/fire/auth', () => ({
@@ -55,6 +55,10 @@ describe('WebauthnService', () => {
     });
 
     service = TestBed.inject(WebauthnService);
+  });
+
+  afterEach(() => {
+    localStorage.clear();
   });
 
   it('deve reutilizar o challenge pré-carregado (prefetch) sem chamar generateAuthenticationOptionsFn duas vezes', async () => {

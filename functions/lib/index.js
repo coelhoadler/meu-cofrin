@@ -14,8 +14,8 @@ var __exportStar = (this && this.__exportStar) || function(m, exports) {
     for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-const admin = require("firebase-admin");
-admin.initializeApp();
+const app_1 = require("firebase-admin/app");
+(0, app_1.initializeApp)();
 __exportStar(require("./scheduled/notificarContasVencendo"), exports);
 __exportStar(require("./scheduled/notificarContasPorEmail"), exports);
 __exportStar(require("./scheduled/consolidarResumosMensais"), exports);

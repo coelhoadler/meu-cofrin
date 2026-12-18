@@ -1,5 +1,5 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import * as admin from "firebase-admin";
+import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { calcularResumoMensal } from "../utils/calcularResumoMensal";
 
@@ -7,7 +7,7 @@ export const consolidarResumosMensais = onSchedule({
   schedule: "0 5 * * *",
   timeZone: "America/Sao_Paulo",
 }, async (event: any) => {
-  const db = admin.firestore();
+  const db = getFirestore();
 
   // Formatar mês-ano atual no mesmo formato de mesReferencia. Ex: 2026-06
   const hoje = new Date();

@@ -1,5 +1,5 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import * as admin from "firebase-admin";
+import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { getMesesReferenciaPadrao, replicarContasRecorrentesUsuario } from "../utils/replicarContasRecorrentes";
 
@@ -19,7 +19,7 @@ export const replicarContasRecorrentes = onSchedule({
     return;
   }
 
-  const db = admin.firestore();
+  const db = getFirestore();
   logger.info(`[replicarContasRecorrentes] Iniciando replicação de contas recorrentes do mês ${mesOrigem} para ${mesDestino} (penúltimo dia do mês: ${penultimoDia}).`);
 
   try {

@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.replicarContasRecorrentes = void 0;
 const scheduler_1 = require("firebase-functions/v2/scheduler");
-const admin = require("firebase-admin");
+const firestore_1 = require("firebase-admin/firestore");
 const logger = require("firebase-functions/logger");
 const replicarContasRecorrentes_1 = require("../utils/replicarContasRecorrentes");
 /**
@@ -19,7 +19,7 @@ exports.replicarContasRecorrentes = (0, scheduler_1.onSchedule)({
         logger.info(`[replicarContasRecorrentes] Hoje (dia ${diaAtual}) não é o penúltimo dia do mês (esperado dia ${penultimoDia}). Nenhuma ação realizada.`);
         return;
     }
-    const db = admin.firestore();
+    const db = (0, firestore_1.getFirestore)();
     logger.info(`[replicarContasRecorrentes] Iniciando replicação de contas recorrentes do mês ${mesOrigem} para ${mesDestino} (penúltimo dia do mês: ${penultimoDia}).`);
     try {
         const usersSnapshot = await db.collection("users").get();

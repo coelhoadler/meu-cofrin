@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.testReplicarContasRecorrentes = void 0;
 const https_1 = require("firebase-functions/v2/https");
-const admin = require("firebase-admin");
+const firestore_1 = require("firebase-admin/firestore");
 const logger = require("firebase-functions/logger");
 const replicarContasRecorrentes_1 = require("./utils/replicarContasRecorrentes");
 /**
@@ -15,7 +15,7 @@ const replicarContasRecorrentes_1 = require("./utils/replicarContasRecorrentes")
  * - Outro usuário/mês: GET /testReplicarContasRecorrentes?userId=XYZ&mesOrigem=2026-10&mesDestino=2026-11&dryRun=false
  */
 exports.testReplicarContasRecorrentes = (0, https_1.onRequest)(async (req, res) => {
-    const db = admin.firestore();
+    const db = (0, firestore_1.getFirestore)();
     const targetUserId = req.query.userId || "CIcXBzimArUmXX0zsawodtzDszs2";
     const { mesOrigem: defaultMesOrigem, mesDestino: defaultMesDestino } = (0, replicarContasRecorrentes_1.getMesesReferenciaPadrao)();
     const mesOrigem = req.query.mesOrigem || defaultMesOrigem;

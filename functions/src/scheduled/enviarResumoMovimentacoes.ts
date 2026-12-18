@@ -1,5 +1,6 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import * as admin from "firebase-admin";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { defineSecret } from "firebase-functions/params";
 import * as postmark from "postmark";
@@ -16,7 +17,7 @@ export const enviarResumoMovimentacoes = onSchedule({
   timeZone: "America/Sao_Paulo",
   secrets: [emailApiKey],
 }, async (event: any) => {
-  const db = admin.firestore();
+  const db = getFirestore();
 
   const dataAtual = new Date();
   const dia = dataAtual.getDate();
@@ -129,7 +130,7 @@ export const enviarResumoMovimentacoes = onSchedule({
       const saldo = totalReceitas - totalDespesas;
 
       try {
-        const authUser = await admin.auth().getUser(userId);
+        const authUser = await getAuth().getUser(userId);
 
         console.log("authUser", authUser);
         console.log("userData", userData);

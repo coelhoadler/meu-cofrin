@@ -1,10 +1,10 @@
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
-import * as admin from "firebase-admin";
+import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { calcularResumoMensal } from "../utils/calcularResumoMensal";
 
 export const onContaWritten = onDocumentWritten("users/{userId}/contas/{contaId}", async (event) => {
-  const db = admin.firestore();
+  const db = getFirestore();
   const userId = event.params.userId;
   
   // Pegar os dados da conta (antes ou depois da modificação) para saber qual é o mesReferencia

@@ -1,4 +1,4 @@
-import * as admin from "firebase-admin";
+import { FieldValue, Firestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { calcularResumoMensal } from "./calcularResumoMensal";
 import { formatarValorConta } from "./formatacao";
@@ -57,7 +57,7 @@ export function getMesesReferenciaPadrao(dataBase: Date = new Date()) {
  * Replica as contas recorrentes de um determinado usuário do mês de origem para o mês de destino.
  */
 export async function replicarContasRecorrentesUsuario(
-  db: admin.firestore.Firestore,
+  db: Firestore,
   userId: string,
   mesOrigem: string,
   mesDestino: string,
@@ -134,7 +134,7 @@ export async function replicarContasRecorrentesUsuario(
       valor: valorPadronizado,
       valorAntigo: valorPadronizado,
       isRecorrente: true,
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     };
 
     // Remover identificadores de instância anterior

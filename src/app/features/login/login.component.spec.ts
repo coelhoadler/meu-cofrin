@@ -4,7 +4,7 @@ import { signal } from '@angular/core';
 import { AuthService } from '../../core/auth/auth.service';
 import { WebauthnService } from '../../core/auth/webauthn.service';
 import { LoginComponent } from './login.component';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 describe('LoginComponent (Área Pessoal)', () => {
   let component: LoginComponent;
@@ -15,6 +15,7 @@ describe('LoginComponent (Área Pessoal)', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    localStorage.clear();
 
     authServiceMock = {
       login: vi.fn().mockResolvedValue({
@@ -60,6 +61,10 @@ describe('LoginComponent (Área Pessoal)', () => {
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
   });
 
   it('deve permitir login de conta pessoal comum', async () => {

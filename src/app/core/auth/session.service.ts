@@ -30,10 +30,15 @@ export class SessionService {
   readonly remainingFormatted = computed(() => {
     const sec = this.remainingSeconds();
     if (sec <= 0) return '0m restantes';
-    const min = Math.floor(sec / 60);
+    const totalMin = Math.floor(sec / 60);
     const remSec = sec % 60;
-    if (min === 0) return `Sessão: ${remSec}s`;
-    return `Sessão: ${min}m`;
+    if (totalMin === 0) return `Sessão: ${remSec}s`;
+    const hours = Math.floor(totalMin / 60);
+    const remMin = totalMin % 60;
+    if (hours > 0) {
+      return remMin > 0 ? `Sessão: ${hours}h ${remMin}m` : `Sessão: ${hours}h`;
+    }
+    return `Sessão: ${totalMin}m`;
   });
 
   readonly progressPercentage = computed(() => {

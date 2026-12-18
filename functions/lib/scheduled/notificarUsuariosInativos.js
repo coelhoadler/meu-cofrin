@@ -2,7 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.notificarUsuariosInativos = void 0;
 const scheduler_1 = require("firebase-functions/v2/scheduler");
-const admin = require("firebase-admin");
+const auth_1 = require("firebase-admin/auth");
+const firestore_1 = require("firebase-admin/firestore");
 const logger = require("firebase-functions/logger");
 const params_1 = require("firebase-functions/params");
 const postmark = require("postmark");
@@ -17,7 +18,7 @@ exports.notificarUsuariosInativos = (0, scheduler_1.onSchedule)({
     timeZone: "America/Sao_Paulo",
     secrets: [emailApiKey],
 }, async (event) => {
-    const db = admin.firestore();
+    const db = (0, firestore_1.getFirestore)();
     // Data limite: 15 dias atrás a partir de agora
     const limite15Dias = new Date();
     limite15Dias.setDate(limite15Dias.getDate() - 15);
@@ -39,7 +40,7 @@ exports.notificarUsuariosInativos = (0, scheduler_1.onSchedule)({
             const chunk = validDocs.slice(i, i + 100);
             const userIdentifiers = chunk.map((doc) => ({ uid: doc.id }));
             try {
-                const authUsersResult = await admin.auth().getUsers(userIdentifiers);
+                const authUsersResult = await (0, auth_1.getAuth)().getUsers(userIdentifiers);
                 for (const authUser of authUsersResult.users) {
                     if (authUser.email) {
                         const doc = chunk.find((d) => d.id === authUser.uid);

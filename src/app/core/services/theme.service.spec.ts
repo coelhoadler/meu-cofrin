@@ -12,6 +12,7 @@ describe('ThemeService', () => {
   afterEach(() => {
     localStorage.clear();
     document.documentElement.classList.remove('dark');
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -27,22 +28,22 @@ describe('ThemeService', () => {
   });
 
   it('deve respeitar a preferência de sistema dark quando matchMedia estiver disponível e não houver tema salvo', () => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes('dark'),
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes('dark'),
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }))
+    );
 
     const service = TestBed.runInInjectionContext(() => new ThemeService());
     expect(service.currentTheme()).toBe('dark');
-
-    // @ts-expect-error reset matchMedia
-    delete window.matchMedia;
   });
 
   it('deve alternar o tema com toggleTheme()', () => {

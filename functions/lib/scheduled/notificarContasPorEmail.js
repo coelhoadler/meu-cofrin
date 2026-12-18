@@ -2,7 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.notificarContasPorEmail = void 0;
 const scheduler_1 = require("firebase-functions/v2/scheduler");
-const admin = require("firebase-admin");
+const auth_1 = require("firebase-admin/auth");
+const firestore_1 = require("firebase-admin/firestore");
 const logger = require("firebase-functions/logger");
 const params_1 = require("firebase-functions/params");
 const postmark = require("postmark");
@@ -13,7 +14,7 @@ exports.notificarContasPorEmail = (0, scheduler_1.onSchedule)({
     timeZone: "America/Sao_Paulo",
     secrets: [emailApiKey],
 }, async (event) => {
-    const db = admin.firestore();
+    const db = (0, firestore_1.getFirestore)();
     // Datas
     const hoje = new Date();
     const daqui3Dias = new Date();
@@ -71,7 +72,7 @@ exports.notificarContasPorEmail = (0, scheduler_1.onSchedule)({
                             authData = null;
                         }
                         else {
-                            const authUser = await admin.auth().getUser(userId);
+                            const authUser = await (0, auth_1.getAuth)().getUser(userId);
                             // Só guarda o e-mail se estiver verificado
                             if (authUser.emailVerified && authUser.email) {
                                 const nomeCompleto = authUser.displayName || "Usuário";

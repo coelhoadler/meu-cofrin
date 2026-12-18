@@ -1,5 +1,6 @@
 import { onRequest } from "firebase-functions/v2/https";
-import * as admin from "firebase-admin";
+import { getAuth } from "firebase-admin/auth";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { defineSecret } from "firebase-functions/params";
 import * as postmark from "postmark";
@@ -10,7 +11,7 @@ const emailApiKey = defineSecret("POSTMARK_MEU_COFRIN_SERVER_TOKEN");
  * Função auxiliar para atualizar o status de notificação no Firestore para um e-mail.
  */
 async function atualizarStatusNotificacaoPorEmail(email: string, userId: string | undefined, habilitado: boolean) {
-  const db = admin.firestore();
+  const db = getFirestore();
   const normalizedEmail = email.toLowerCase().trim();
 
   let resolvedUserId = userId?.trim() || null;
@@ -18,7 +19,7 @@ async function atualizarStatusNotificacaoPorEmail(email: string, userId: string 
   // 1. Se userId não foi fornecido, tenta buscar no Firebase Auth pelo e-mail
   if (!resolvedUserId) {
     try {
-      const authUser = await admin.auth().getUserByEmail(normalizedEmail).catch(() => null);
+      const authUser = await getAuth().getUserByEmail(normalizedEmail).catch(() => null);
       if (authUser?.uid) {
         resolvedUserId = authUser.uid;
       }
@@ -64,7 +65,7 @@ async function atualizarStatusNotificacaoPorEmail(email: string, userId: string 
     await unsubDocRef.set({
       email: normalizedEmail,
       userId: resolvedUserId,
-      unsubscribedAt: admin.firestore.FieldValue.serverTimestamp(),
+      unsubscribedAt: FieldValue.serverTimestamp(),
     }, { merge: true });
   }
 }

@@ -1,5 +1,6 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import * as admin from "firebase-admin";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { defineSecret } from "firebase-functions/params";
 import * as postmark from "postmark";
@@ -12,7 +13,7 @@ export const notificarContasPorEmail = onSchedule({
   timeZone: "America/Sao_Paulo",
   secrets: [emailApiKey],
 }, async (event: any) => {
-  const db = admin.firestore();
+  const db = getFirestore();
 
   // Datas
   const hoje = new Date();
@@ -79,7 +80,7 @@ export const notificarContasPorEmail = onSchedule({
             if (userData?.notificacoesEmail === false || userData?.emailNotificationsEnabled === false) {
               authData = null;
             } else {
-              const authUser = await admin.auth().getUser(userId);
+              const authUser = await getAuth().getUser(userId);
               // Só guarda o e-mail se estiver verificado
               if (authUser.emailVerified && authUser.email) {
                 const nomeCompleto = authUser.displayName || "Usuário";

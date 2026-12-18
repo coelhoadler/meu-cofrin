@@ -2,7 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.verifyAuthenticationResponseFn = exports.generateAuthenticationOptionsFn = exports.verifyRegistrationResponseFn = exports.generateRegistrationOptionsFn = void 0;
 const https_1 = require("firebase-functions/v2/https");
-const admin = require("firebase-admin");
+const auth_1 = require("firebase-admin/auth");
+const firestore_1 = require("firebase-admin/firestore");
 const server_1 = require("@simplewebauthn/server");
 // We store webauthn data in Firestore under "users/{userId}/webauthn" or a global "passkeys" collection.
 // To login, we need to find the user by their email or directly prompt with no username if supported.
@@ -15,11 +16,11 @@ exports.generateRegistrationOptionsFn = (0, https_1.onCall)(async (request) => {
     const userId = request.auth.uid;
     const tokenEmail = (_a = request.auth.token) === null || _a === void 0 ? void 0 : _a.email;
     const rpID = new URL(request.rawRequest.headers.origin || "http://localhost:4200").hostname;
-    const userDocRef = admin.firestore().collection("users").doc(userId);
+    const userDocRef = (0, firestore_1.getFirestore)().collection("users").doc(userId);
     // Busca passkeys existentes e (apenas se o token não trouxer o e-mail) os dados do usuário em paralelo
     const [credentialsSnap, userRecord] = await Promise.all([
         userDocRef.collection("passkeys").get(),
-        tokenEmail ? Promise.resolve(null) : admin.auth().getUser(userId),
+        tokenEmail ? Promise.resolve(null) : (0, auth_1.getAuth)().getUser(userId),
     ]);
     const userName = tokenEmail || (userRecord === null || userRecord === void 0 ? void 0 : userRecord.email) || userId;
     const excludeCredentials = credentialsSnap.docs.map((doc) => ({
@@ -52,7 +53,7 @@ exports.verifyRegistrationResponseFn = (0, https_1.onCall)(async (request) => {
     }
     const userId = request.auth.uid;
     const response = request.data.response;
-    const userDocRef = admin.firestore().collection("users").doc(userId);
+    const userDocRef = (0, firestore_1.getFirestore)().collection("users").doc(userId);
     const userDoc = await userDocRef.get();
     const expectedChallenge = (_a = userDoc.data()) === null || _a === void 0 ? void 0 : _a.currentChallenge;
     if (!expectedChallenge) {
@@ -79,16 +80,16 @@ exports.verifyRegistrationResponseFn = (0, https_1.onCall)(async (request) => {
             credential.transports ||
             ["internal"];
         // Grava a credencial e limpa o challenge em um único batch atômico
-        const batch = admin.firestore().batch();
+        const batch = (0, firestore_1.getFirestore)().batch();
         const passkeyDocRef = userDocRef.collection("passkeys").doc(credentialIdBase64url);
         batch.set(passkeyDocRef, {
             publicKey: Buffer.from(credential.publicKey).toString("base64"),
             counter: credential.counter,
             transports,
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+            createdAt: firestore_1.FieldValue.serverTimestamp(),
         });
         batch.update(userDocRef, {
-            currentChallenge: admin.firestore.FieldValue.delete(),
+            currentChallenge: firestore_1.FieldValue.delete(),
         });
         await batch.commit();
         return { success: true, uid: userId };
@@ -105,7 +106,7 @@ exports.generateAuthenticationOptionsFn = (0, https_1.onCall)(async (request) =>
     let uid = providedUid;
     if (!uid) {
         try {
-            const user = await admin.auth().getUserByEmail(email);
+            const user = await (0, auth_1.getAuth)().getUserByEmail(email);
             uid = user.uid;
         }
         catch (error) {
@@ -113,16 +114,16 @@ exports.generateAuthenticationOptionsFn = (0, https_1.onCall)(async (request) =>
         }
     }
     const rpID = new URL(request.rawRequest.headers.origin || "http://localhost:4200").hostname;
-    const userDocRef = admin.firestore().collection("users").doc(uid);
+    const userDocRef = (0, firestore_1.getFirestore)().collection("users").doc(uid);
     // Get user credentials
     let credentialsSnap = await userDocRef.collection("passkeys").get();
     // Fallback caso o uid em cache local esteja desatualizado em relação ao e-mail informado
     if (credentialsSnap.empty && providedUid && email) {
         try {
-            const userByEmail = await admin.auth().getUserByEmail(email);
+            const userByEmail = await (0, auth_1.getAuth)().getUserByEmail(email);
             if (userByEmail.uid !== uid) {
                 uid = userByEmail.uid;
-                credentialsSnap = await admin.firestore().collection("users").doc(uid).collection("passkeys").get();
+                credentialsSnap = await (0, firestore_1.getFirestore)().collection("users").doc(uid).collection("passkeys").get();
             }
         }
         catch (_c) {
@@ -144,7 +145,7 @@ exports.generateAuthenticationOptionsFn = (0, https_1.onCall)(async (request) =>
         allowCredentials,
         userVerification: "preferred",
     });
-    await admin.firestore().collection("users").doc(uid).set({
+    await (0, firestore_1.getFirestore)().collection("users").doc(uid).set({
         currentChallenge: options.challenge,
     }, { merge: true });
     return Object.assign(Object.assign({}, options), { uid });
@@ -163,14 +164,14 @@ exports.verifyAuthenticationResponseFn = (0, https_1.onCall)(async (request) => 
             throw new https_1.HttpsError("invalid-argument", "Email or UID is required.");
         }
         try {
-            const user = await admin.auth().getUserByEmail(email);
+            const user = await (0, auth_1.getAuth)().getUserByEmail(email);
             uid = user.uid;
         }
         catch (error) {
             throw new https_1.HttpsError("not-found", "User not found.");
         }
     }
-    const userDocRef = admin.firestore().collection("users").doc(uid);
+    const userDocRef = (0, firestore_1.getFirestore)().collection("users").doc(uid);
     const credentialIdBase64url = response.id;
     const credDocRef = userDocRef.collection("passkeys").doc(credentialIdBase64url);
     // Busca documento do usuário (challenge) e credencial (chave pública) em paralelo
@@ -208,16 +209,16 @@ exports.verifyAuthenticationResponseFn = (0, https_1.onCall)(async (request) => 
         throw new https_1.HttpsError("invalid-argument", error.message);
     }
     if (verification.verified && verification.authenticationInfo) {
-        const batch = admin.firestore().batch();
+        const batch = (0, firestore_1.getFirestore)().batch();
         batch.update(credDocRef, {
             counter: verification.authenticationInfo.newCounter,
         });
         batch.update(userDocRef, {
-            currentChallenge: admin.firestore.FieldValue.delete(),
+            currentChallenge: firestore_1.FieldValue.delete(),
         });
         // Executa o commit no Firestore e a geração do Custom Token em paralelo
         const [customToken] = await Promise.all([
-            admin.auth().createCustomToken(uid),
+            (0, auth_1.getAuth)().createCustomToken(uid),
             batch.commit(),
         ]);
         return { token: customToken, uid };

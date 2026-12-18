@@ -2,14 +2,14 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.consolidarResumosMensais = void 0;
 const scheduler_1 = require("firebase-functions/v2/scheduler");
-const admin = require("firebase-admin");
+const firestore_1 = require("firebase-admin/firestore");
 const logger = require("firebase-functions/logger");
 const calcularResumoMensal_1 = require("../utils/calcularResumoMensal");
 exports.consolidarResumosMensais = (0, scheduler_1.onSchedule)({
     schedule: "0 5 * * *",
     timeZone: "America/Sao_Paulo",
 }, async (event) => {
-    const db = admin.firestore();
+    const db = (0, firestore_1.getFirestore)();
     // Formatar mês-ano atual no mesmo formato de mesReferencia. Ex: 2026-06
     const hoje = new Date();
     const ano = hoje.getFullYear();

@@ -1,5 +1,6 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
-import * as admin from "firebase-admin";
+import { getAuth, UidIdentifier } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import { defineSecret } from "firebase-functions/params";
 import * as postmark from "postmark";
@@ -16,7 +17,7 @@ export const notificarUsuariosInativos = onSchedule({
   timeZone: "America/Sao_Paulo",
   secrets: [emailApiKey],
 }, async (event: any) => {
-  const db = admin.firestore();
+  const db = getFirestore();
 
   // Data limite: 15 dias atrás a partir de agora
   const limite15Dias = new Date();
@@ -45,7 +46,7 @@ export const notificarUsuariosInativos = onSchedule({
       const userIdentifiers = chunk.map((doc) => ({ uid: doc.id }));
 
       try {
-        const authUsersResult = await admin.auth().getUsers(userIdentifiers);
+        const authUsersResult = await getAuth().getUsers(userIdentifiers);
 
         for (const authUser of authUsersResult.users) {
           if (authUser.email) {
@@ -82,7 +83,7 @@ export const notificarUsuariosInativos = onSchedule({
         }
 
         for (const notFoundUser of authUsersResult.notFound) {
-          const uid = (notFoundUser as admin.auth.UidIdentifier).uid || "desconhecido";
+          const uid = (notFoundUser as UidIdentifier).uid || "desconhecido";
           logger.warn(`Erro ao buscar dados de autenticação para o usuário ${uid}: Usuário não encontrado no Auth.`);
         }
       } catch (authError) {

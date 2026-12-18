@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { PerfilAparenciaComponent } from './perfil-aparencia.component';
 import { ThemeService, Theme } from '../../../../core/services/theme.service';
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 describe('PerfilAparenciaComponent', () => {
   let component: PerfilAparenciaComponent;
@@ -10,9 +10,9 @@ describe('PerfilAparenciaComponent', () => {
   let themeServiceMock: any;
 
   beforeEach(async () => {
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: vi.fn().mockImplementation((query) => ({
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn().mockImplementation((query) => ({
         matches: false,
         media: query,
         onchange: null,
@@ -21,8 +21,8 @@ describe('PerfilAparenciaComponent', () => {
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
         dispatchEvent: vi.fn(),
-      })),
-    });
+      }))
+    );
 
     themeServiceMock = {
       currentTheme: signal<Theme>('light'),
@@ -39,6 +39,10 @@ describe('PerfilAparenciaComponent', () => {
     fixture = TestBed.createComponent(PerfilAparenciaComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('deve instanciar o componente', () => {
