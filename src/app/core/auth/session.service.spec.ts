@@ -37,20 +37,32 @@ describe('SessionService', () => {
     vi.useRealTimers();
   });
 
-  it('deve inicializar com valores padrão corretos', () => {
+  it('deve inicializar com valores padrão corretos (6 horas)', () => {
+    expect(SESSION_DURATION_MINUTES).toBe(360);
     expect(service.durationMinutes).toBe(SESSION_DURATION_MINUTES);
     expect(service.isExpired()).toBe(false);
     expect(service.showExpiredModal()).toBe(false);
     expect(service.remainingSeconds()).toBe(SESSION_DURATION_MINUTES * 60);
+    expect(service.remainingFormatted()).toBe('Sessão: 6h');
   });
 
   it('deve calcular porcentagem e formatação de tempo corretamente', () => {
-    // Definindo restante para 30 minutos (metade do tempo padrão de 60m)
-    service.remainingSeconds.set(30 * 60);
+    // Definindo restante para 180 minutos (3 horas = metade do tempo padrão de 6h)
+    service.remainingSeconds.set(180 * 60);
 
+    expect(service.remainingMinutes()).toBe(180);
+    expect(service.remainingFormatted()).toBe('Sessão: 3h');
+    expect(service.progressPercentage()).toBe(50);
+    expect(service.urgencyLevel()).toBe('normal');
+
+    // 2 horas e 15 minutos restantes
+    service.remainingSeconds.set((2 * 60 + 15) * 60);
+    expect(service.remainingFormatted()).toBe('Sessão: 2h 15m');
+
+    // 30 minutos restantes
+    service.remainingSeconds.set(30 * 60);
     expect(service.remainingMinutes()).toBe(30);
     expect(service.remainingFormatted()).toBe('Sessão: 30m');
-    expect(service.progressPercentage()).toBe(50);
     expect(service.urgencyLevel()).toBe('normal');
 
     // 10 minutos restantes (warning)
@@ -82,14 +94,27 @@ describe('SessionService', () => {
     await service.initSession(fakeUser);
 
     expect(service.authTime()).toBe(fakeAuthTimeSec * 1000);
-    // Deve restar aprox 50 minutos (60 - 10)
-    expect(service.remainingMinutes()).toBe(50);
+    // Deve restar aprox 350 minutos (360 - 10)
+    expect(service.remainingMinutes()).toBe(350);
     expect(service.isExpired()).toBe(false);
   });
 
-  it('deve detectar sessão expirada no checkSession e exibir modal', () => {
-    // auth_time há 2 horas atrás (mais que 60m)
-    const pastTime = Date.now() - 2 * 60 * 60 * 1000;
+  it('deve manter a sessão ativa quando auth_time for menor que 6 horas', () => {
+    // auth_time há 5 horas atrás (menos que 6h)
+    const pastTime = Date.now() - 5 * 60 * 60 * 1000;
+    service.authTime.set(pastTime);
+
+    const expired = service.checkSession();
+
+    expect(expired).toBe(false);
+    expect(service.isExpired()).toBe(false);
+    expect(service.showExpiredModal()).toBe(false);
+    expect(service.remainingMinutes()).toBe(60);
+  });
+
+  it('deve detectar sessão expirada no checkSession após 6 horas e exibir modal', () => {
+    // auth_time há 7 horas atrás (mais que 6h)
+    const pastTime = Date.now() - 7 * 60 * 60 * 1000;
     service.authTime.set(pastTime);
 
     const expired = service.checkSession();

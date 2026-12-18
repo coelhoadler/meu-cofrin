@@ -125,4 +125,26 @@ describe('AuthService - saveUserProfile', () => {
 
     expect(userDataServiceMock.saveUserProfile).toHaveBeenCalledTimes(2);
   });
+
+  it('não deve considerar sessão expirada dentro do limite de 6 horas', async () => {
+    const fiveHoursAgoSec = Math.floor((Date.now() - 5 * 60 * 60 * 1000) / 1000);
+    const user = {
+      getIdTokenResult: vi.fn().mockResolvedValue({
+        claims: { auth_time: fiveHoursAgoSec },
+      }),
+    } as any;
+
+    await expect(service.isSessionExpired(user)).resolves.toBe(false);
+  });
+
+  it('deve considerar sessão expirada após ultrapassar 6 horas', async () => {
+    const sixHoursAndOneMinuteAgoSec = Math.floor((Date.now() - (6 * 60 + 1) * 60 * 1000) / 1000);
+    const user = {
+      getIdTokenResult: vi.fn().mockResolvedValue({
+        claims: { auth_time: sixHoursAndOneMinuteAgoSec },
+      }),
+    } as any;
+
+    await expect(service.isSessionExpired(user)).resolves.toBe(true);
+  });
 });
