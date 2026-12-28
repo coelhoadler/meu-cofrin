@@ -1,3 +1,19 @@
+# [1.50.0](https://github.com/coelhoadler/meu-cofrin/compare/v1.49.0...v1.50.0) (2026-12-28)
+
+
+### Features
+
+* **jogos-de-fe:** adicionar item Jogos de Fe ao menu lateral ([9d7ef83](https://github.com/coelhoadler/meu-cofrin/commit/9d7ef831008ba39d9d9d1df3aed38605c21f1960))
+* **jogos-de-fe:** configurar rotas lazy-loaded de Jogos de Fe ([aeca442](https://github.com/coelhoadler/meu-cofrin/commit/aeca4422d34fbe724355ccc9aad1187741abced9))
+* **jogos-de-fe:** criar JogoFeDetalheComponent com volantes e conferencia ([83ed6c3](https://github.com/coelhoadler/meu-cofrin/commit/83ed6c3fc588b49f7d014789f64d3254b7d4c9c8))
+* **jogos-de-fe:** criar JogosDeFeComponent com filtros e resumo ([c79505d](https://github.com/coelhoadler/meu-cofrin/commit/c79505d33252e6cddb3c461f113ad3c4db4bc598))
+* **jogos-de-fe:** criar modelo de dados e catalogo das modalidades ([d10ada2](https://github.com/coelhoadler/meu-cofrin/commit/d10ada22af3e934263a04ee09ab3bae4e6a0381b))
+* **jogos-de-fe:** criar VolantePickerComponent com entrada hibrida ([fc0b1ce](https://github.com/coelhoadler/meu-cofrin/commit/fc0b1ce9b516035a3b6286a2a2d16f7ae604b3cf))
+* **jogos-de-fe:** implementar JogoFeService com Firestore e Storage ([f0c8d33](https://github.com/coelhoadler/meu-cofrin/commit/f0c8d33d50575d599525bb2fb8e56e953a72bc58))
+* **jogos-de-fe:** implementar utilitarios de dominio e conferencia de acertos ([d0725de](https://github.com/coelhoadler/meu-cofrin/commit/d0725deaba5bc47042a64ebf4c559ad2ba43d25f))
+* **jogos-de-fe:** incluir subcolecao jogosDeFe no UserDataService ([9c0040c](https://github.com/coelhoadler/meu-cofrin/commit/9c0040c8e53b2a8f081504466fc3f794f9baf9bd))
+* **tour:** adicionar Jogos de Fe ao tour virtual do menu ([43558c0](https://github.com/coelhoadler/meu-cofrin/commit/43558c050b62a38faa5b1f905f3b1ae2433c36d0))
+
 # [1.49.0](https://github.com/coelhoadler/meu-cofrin/compare/v1.48.0...v1.49.0) (2026-12-18)
 
 
