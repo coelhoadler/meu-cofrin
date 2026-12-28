@@ -271,6 +271,21 @@ describe('jogos-de-fe.utils', () => {
       expect(conf?.totalAcertos).toBe(4);
       expect(Array.from(conf?.colunasAcertadas ?? [])).toEqual([0, 1, 3, 5]);
     });
+
+    it('não deve falhar ao conferir volante de Mega-Sena após troca de modalidade para Super Sete ou Outro', () => {
+      const volanteMega: JogoFeVolante = { id: 'v1', dezenas: [4, 12, 23, 35, 48, 59] };
+      const resSuper: JogoFeResultado = {
+        ...baseResultado,
+        dezenasSorteadas: [],
+        colunasSorteadas: [[3], [8], [9], [0], [1], [2], [7]]
+      };
+      const confSuper = conferirVolante('Super Sete', volanteMega, resSuper);
+      expect(confSuper?.totalAcertos).toBe(0);
+      expect(confSuper?.colunasAcertadas?.size).toBe(0);
+
+      const confOutro = conferirVolante('Outro', volanteMega, baseResultado);
+      expect(confOutro?.totalAcertos).toBe(6);
+    });
   });
 
   describe('cálculos financeiros e status', () => {

@@ -218,4 +218,52 @@ describe('JogosDeFeComponent', () => {
     expect(mockJogoFeService.deleteAposta).toHaveBeenCalledWith('a1');
     confirmSpy.mockRestore();
   });
+
+  it('deve exibir estado vazio orientativo e ocultar resumo financeiro quando não houver apostas cadastradas', async () => {
+    mockJogoFeService.getApostas.mockResolvedValueOnce([]);
+    await component.loadApostas();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(component.apostas()).toEqual([]);
+    expect(el.textContent).toContain('Nenhum jogo de fé cadastrado ainda');
+    expect(el.querySelector('#resumo-jogos-de-fe')).toBeNull();
+  });
+
+  it('deve abrir modal de edição pré-preenchido e atualizar aposta existente via updateAposta', async () => {
+    const apostaOriginal = mockApostas[0];
+    component.openEditModal(apostaOriginal, new Event('click'));
+
+    expect(component.isModalOpen()).toBe(true);
+    expect(component.isEditMode()).toBe(true);
+    expect(component.editId()).toBe('a1');
+    expect(component.apostaForm.get('nome')?.value).toBe('Mega da Virada 2026');
+    expect(component.apostaForm.get('isBolao')?.value).toBe(true);
+    expect(component.apostaForm.get('valorCota')?.value).toBe(25);
+
+    component.apostaForm.patchValue({
+      nome: 'Mega da Virada Atualizada',
+      valorCota: 40
+    });
+
+    const atualizada: JogoFeAposta = { ...apostaOriginal, nome: 'Mega da Virada Atualizada', valorCota: 40 };
+    mockJogoFeService.getApostas.mockResolvedValueOnce([atualizada, mockApostas[1], mockApostas[2]]);
+
+    await component.onSubmit();
+    fixture.detectChanges();
+
+    expect(mockJogoFeService.updateAposta).toHaveBeenCalledWith(
+      'a1',
+      expect.objectContaining({
+        nome: 'Mega da Virada Atualizada',
+        modalidade: 'Mega-Sena',
+        isBolao: true,
+        valorCota: 40
+      }),
+      null
+    );
+    expect(component.isModalOpen()).toBe(false);
+    expect(component.apostas()[0].nome).toBe('Mega da Virada Atualizada');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Mega da Virada Atualizada');
+  });
 });

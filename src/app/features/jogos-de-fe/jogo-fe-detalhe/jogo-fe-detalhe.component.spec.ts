@@ -253,4 +253,94 @@ describe('JogoFeDetalheComponent', () => {
     expect(el.textContent).toContain('••••');
     expect(el.textContent).not.toContain('R$ 40,00');
   });
+
+  it('deve abrir modal de resultado pré-preenchido para edição e atualizar status e acertos ao salvar', async () => {
+    const apostaPremiada: JogoFeAposta = {
+      ...structuredClone(mockAposta),
+      resultado: {
+        dezenasSorteadas: [4, 12, 23, 35, 50, 60],
+        valorPremio: 980.5,
+        premiado: true,
+        conferidoEm: new Date(2026, 11, 31, 21, 0).toISOString(),
+        observacao: 'Quadra original',
+        registradoEm: '2026-12-31T21:05:00.000Z'
+      }
+    };
+    mockJogoFeService.getApostaById.mockResolvedValueOnce(apostaPremiada);
+    await component.loadAposta('aposta-123');
+
+    component.openResultadoModal();
+    expect(component.isResultadoModalOpen()).toBe(true);
+    expect(component.resDezenas1()).toEqual([4, 12, 23, 35, 50, 60]);
+    expect(component.formResultado.get('valorPremio')?.value).toBe(980.5);
+    expect(component.formResultado.get('observacao')?.value).toBe('Quadra original');
+    expect(component.formResultado.get('conferidoEm')?.value).toBe('2026-12-31T21:00');
+
+    // Edita para novas dezenas sem prêmio -> transição Premiado -> Não premiado
+    component.resDezenas1.set([10, 20, 30, 40, 50, 60]);
+    component.formResultado.patchValue({
+      valorPremio: 0,
+      observacao: 'Conferência corrigida'
+    });
+
+    const apostaNaoPremiada: JogoFeAposta = {
+      ...structuredClone(mockAposta),
+      resultado: {
+        dezenasSorteadas: [10, 20, 30, 40, 50, 60],
+        valorPremio: 0,
+        premiado: false,
+        conferidoEm: new Date(2026, 11, 31, 21, 0).toISOString(),
+        observacao: 'Conferência corrigida',
+        registradoEm: '2026-12-31T21:10:00.000Z'
+      }
+    };
+    mockJogoFeService.getApostaById.mockResolvedValueOnce(apostaNaoPremiada);
+
+    await component.onSaveResultado();
+    fixture.detectChanges();
+
+    expect(mockJogoFeService.registrarResultado).toHaveBeenCalledWith(
+      'aposta-123',
+      expect.objectContaining({
+        dezenasSorteadas: [10, 20, 30, 40, 50, 60],
+        valorPremio: 0,
+        premiado: false,
+        observacao: 'Conferência corrigida'
+      })
+    );
+    expect(component.status()).toBe('Não premiado');
+    expect(component.volantesComConferencia()[0].conferencia?.totalAcertos).toBe(0);
+    expect(component.volantesComConferencia()[1].conferencia?.totalAcertos).toBe(0);
+  });
+
+  it('deve preservar volantes existentes sem erro ao alterar a modalidade da aposta e reavaliar acertos', async () => {
+    const apostaAlterada: JogoFeAposta = {
+      ...structuredClone(mockAposta),
+      modalidade: 'Quina',
+      resultado: {
+        dezenasSorteadas: [4, 12, 23, 70, 80],
+        valorPremio: 0,
+        premiado: false,
+        conferidoEm: '2026-12-31T21:00:00.000Z',
+        registradoEm: '2026-12-31T21:05:00.000Z'
+      }
+    };
+    mockJogoFeService.getApostaById.mockResolvedValueOnce(apostaAlterada);
+
+    component.openEditApostaModal();
+    component.formAposta.patchValue({ modalidade: 'Quina' });
+    await component.onSaveAposta();
+    fixture.detectChanges();
+
+    expect(mockJogoFeService.updateAposta).toHaveBeenCalledWith(
+      'aposta-123',
+      expect.objectContaining({ modalidade: 'Quina' }),
+      null
+    );
+    expect(component.aposta()?.modalidade).toBe('Quina');
+    expect(component.volantesComConferencia()).toHaveLength(2);
+    expect(component.volantesComConferencia()[0].volante.dezenas).toEqual([4, 12, 23, 35, 48, 59]);
+    expect(component.volantesComConferencia()[0].conferencia?.totalAcertos).toBe(3);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('3 acertos');
+  });
 });
