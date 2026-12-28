@@ -190,12 +190,12 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Listagem exibe estados de loading, vazio inicial, vazio de filtros e grid responsivo 1–4 colunas
-- [ ] Filtros de busca (nome, descrição, nº concurso), status (4 opções com contadores) e modalidade funcionam combinados e com botão "Limpar filtros"
-- [ ] Modal valida nome/modalidade obrigatórios, toggle de bolão (valor da cota + cotas opcionais) e imagem ≤ 5MB (`image/*`)
-- [ ] Resumo financeiro reage aos filtros e mascara todos os valores como `••••` quando `showValues() === false`
-- [ ] Gate check passes: `npx ng test --watch=false`
-- [ ] Test count: ≥ 10 testes unitários em `jogos-de-fe.component.spec.ts`
+- [x] Listagem exibe estados de loading, vazio inicial, vazio de filtros e grid responsivo 1–4 colunas
+- [x] Filtros de busca (nome, descrição, nº concurso), status (4 opções com contadores) e modalidade funcionam combinados e com botão "Limpar filtros"
+- [x] Modal valida nome/modalidade obrigatórios, toggle de bolão (valor da cota + cotas opcionais) e imagem ≤ 5MB (`image/*`)
+- [x] Resumo financeiro reage aos filtros e mascara todos os valores como `••••` quando `showValues() === false`
+- [x] Gate check passes: `npx ng test --watch=false`
+- [x] Test count: ≥ 10 testes unitários em `jogos-de-fe.component.spec.ts` (10 passed)
 
 **Tests**: unit
 **Gate**: quick
