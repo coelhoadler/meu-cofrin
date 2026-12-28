@@ -1,0 +1,198 @@
+<div class="space-y-3">
+  <!-- Modalidades padrão da Caixa (grade visual + digitar/colar) -->
+  @if (!config().isLivre && !config().isSuperSete) {
+  <div class="flex items-center justify-between gap-2">
+    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+      {{ label() }} <span class="text-red-500">*</span>
+    </label>
+    <div class="flex items-center gap-2">
+      <span
+        class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+        {{ dezenas().length }} /
+        @if (minDezenasExigidas() === maxDezenasPermitidas()) {
+        {{ maxDezenasPermitidas() }}
+        } @else {
+        {{ minDezenasExigidas() }}–{{ maxDezenasPermitidas() }}
+        }
+      </span>
+      @if (dezenas().length > 0) {
+      <button type="button" (click)="limparDezenas()"
+        class="text-xs font-semibold text-slate-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400 cursor-pointer">
+        Limpar
+      </button>
+      }
+    </div>
+  </div>
+
+  <!-- Entrada rápida por digitação/colagem -->
+  <div>
+    <input type="text" [value]="textoInput()" (input)="onTextoInput($event)"
+      placeholder="Digite ou cole os números (ex: 04 12 23 35 48 59)"
+      class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 text-sm transition-all" />
+    @if (tokensInvalidos().length > 0) {
+    <p class="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+      Ignorados fora do intervalo ({{ formatarDezena(config().minNumero, config().padLength) }}–{{
+      formatarDezena(config().maxNumero, config().padLength) }}): {{ tokensInvalidos().join(', ') }}
+    </p>
+    }
+  </div>
+
+  <!-- Chips selecionados -->
+  @if (dezenas().length > 0) {
+  <div class="flex flex-wrap gap-1.5">
+    @for (num of dezenas(); track num) {
+    <button type="button" (click)="toggleDezena(num)" [title]="'Remover ' + formatarDezena(num, config().padLength)"
+      class="inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold shadow-xs transition-transform hover:scale-105 cursor-pointer"
+      [ngClass]="config().corBolinha">
+      {{ formatarDezena(num, config().padLength) }}
+    </button>
+    }
+  </div>
+  }
+
+  <!-- Volante visual clicável -->
+  <div
+    class="p-3 rounded-xl bg-slate-50 dark:bg-[#130c25] border border-slate-200/80 dark:border-slate-800 max-h-52 overflow-y-auto">
+    <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+      @for (num of numerosGrade(); track num) {
+      <button type="button" (click)="toggleDezena(num)" [attr.aria-pressed]="dezenasSet().has(num)"
+        class="h-8 rounded-lg text-xs font-bold transition-all cursor-pointer border" [ngClass]="dezenasSet().has(num)
+          ? config().corBolinha + ' border-transparent shadow-xs scale-[1.03]'
+          : 'bg-white dark:bg-[#1a112c] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-500'">
+        {{ formatarDezena(num, config().padLength) }}
+      </button>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- Super Sete (7 colunas 0–9) -->
+  @if (config().isSuperSete) {
+  <div class="flex items-center justify-between gap-2">
+    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+      {{ label() }} (7 colunas) <span class="text-red-500">*</span>
+    </label>
+    <span
+      class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+      {{ totalMarcacoesSuperSete() }} marcações
+    </span>
+  </div>
+
+  <input type="text" [value]="superSeteTextoInput()" (input)="onSuperSeteTextoInput($event)"
+    placeholder="Digite ou cole (ex: 1 2 3 4 5 6 7 ou 1234567)"
+    class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 text-sm transition-all" />
+  @if (superSeteTextoErro()) {
+  <p class="text-[11px] text-amber-600 dark:text-amber-400">
+    Informe 7 colunas válidas de dígitos (0 a 9).
+  </p>
+  }
+
+  <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#130c25] border border-slate-200/80 dark:border-slate-800 overflow-x-auto">
+    <div class="grid grid-cols-7 gap-2 min-w-[260px]">
+      @for (colIdx of superSeteColIndices; track colIdx) {
+      <div class="flex flex-col items-center gap-1">
+        <span class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-0.5">
+          C{{ colIdx + 1 }}
+        </span>
+        @for (dig of superSeteDigitos; track dig) {
+        <button type="button" (click)="toggleSuperSeteDigito(colIdx, dig)"
+          [attr.aria-pressed]="isSuperSeteSelected(colIdx, dig)"
+          class="w-8 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer border" [ngClass]="isSuperSeteSelected(colIdx, dig)
+            ? config().corBolinha + ' border-transparent shadow-xs'
+            : 'bg-white dark:bg-[#1a112c] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-green-400'">
+          {{ dig }}
+        </button>
+        }
+      </div>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- Modalidade Outro (Livre) -->
+  @if (config().isLivre) {
+  <div>
+    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+      {{ label() }} (números opcionais)
+    </label>
+    <input type="text" [value]="textoInput()" (input)="onTextoInput($event)"
+      placeholder="Ex: 07 14 21 42 (separe por espaço ou vírgula)"
+      class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 text-sm transition-all" />
+    @if (dezenas().length > 0) {
+    <div class="flex flex-wrap gap-1.5 mt-2">
+      @for (num of dezenas(); track num) {
+      <button type="button" (click)="toggleDezena(num)"
+        class="inline-flex items-center justify-center px-2.5 h-7 rounded-full text-xs font-bold bg-purple-600 text-white cursor-pointer">
+        {{ formatarDezena(num, 2) }}
+      </button>
+      }
+    </div>
+    }
+  </div>
+
+  <div>
+    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+      {{ mode() === 'sorteio' ? 'Descrição do resultado (opcional)' : 'Descrição do palpite / bilhete' }}
+    </label>
+    <input type="text" [value]="textoLivre()" (input)="onTextoLivreInput($event)" maxlength="200"
+      [placeholder]="mode() === 'sorteio' ? 'Ex: Bilhete sorteado nº 108...' : 'Ex: Rifa nº 108, Placar 2x1...'"
+      class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 text-sm transition-all" />
+  </div>
+  }
+
+  <!-- Campos extras de modalidades específicas -->
+  @if (showExtras()) {
+  <!-- +Milionária: Trevos -->
+  @if (config().hasTrevos) {
+  <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+    <div class="flex items-center justify-between mb-1.5">
+      <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">
+        Trevos da Sorte <span class="text-red-500">*</span>
+      </label>
+      <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+        {{ trevos().length }} / {{ mode() === 'sorteio' ? '2' : '2–6' }}
+      </span>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      @for (trevo of trevosDisponiveis; track trevo) {
+      <button type="button" (click)="toggleTrevo(trevo)" [attr.aria-pressed]="trevosSet().has(trevo)"
+        class="w-10 h-10 rounded-xl text-sm font-bold transition-all cursor-pointer border flex items-center justify-center gap-0.5"
+        [ngClass]="trevosSet().has(trevo)
+          ? 'bg-blue-700 text-white border-transparent shadow-xs'
+          : 'bg-white dark:bg-[#130c25] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-500'">
+        {{ trevo }}
+      </button>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- Dia de Sorte: Mês da Sorte -->
+  @if (config().hasMesDaSorte) {
+  <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+      Mês da Sorte (opcional)
+    </label>
+    <select [value]="mesDaSorte()" (change)="onMesChange($event)"
+      class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 text-sm cursor-pointer">
+      <option value="">Não informado</option>
+      @for (mes of meses; track mes) {
+      <option [value]="mes">{{ mes }}</option>
+      }
+    </select>
+  </div>
+  }
+
+  <!-- Timemania: Time do Coração -->
+  @if (config().hasTimeDoCoracao) {
+  <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+      Time do Coração (opcional)
+    </label>
+    <input type="text" [value]="timeDoCoracao()" (input)="onTimeInput($event)" maxlength="60"
+      placeholder="Ex: Flamengo, Corinthians, Bahia..."
+      class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 text-sm" />
+  </div>
+  }
+  }
+</div>

@@ -78,6 +78,16 @@ export const routes: Routes = [
         loadComponent: () => import('./features/desejos/desejo-detalhe/desejo-detalhe.component').then(m => m.DesejoDetalheComponent),
         title: 'Meu Cofrin | Detalhes do Desejo'
       },
+      {
+        path: 'jogos-de-fe',
+        loadComponent: () => import('./features/jogos-de-fe/jogos-de-fe.component').then(m => m.JogosDeFeComponent),
+        title: 'Meu Cofrin | Jogos de Fé'
+      },
+      {
+        path: 'jogos-de-fe/:id',
+        loadComponent: () => import('./features/jogos-de-fe/jogo-fe-detalhe/jogo-fe-detalhe.component').then(m => m.JogoFeDetalheComponent),
+        title: 'Meu Cofrin | Detalhes da Aposta'
+      },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },

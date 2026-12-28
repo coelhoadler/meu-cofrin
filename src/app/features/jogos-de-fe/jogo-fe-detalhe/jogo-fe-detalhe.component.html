@@ -1,0 +1,875 @@
+<div class="max-w-8xl mx-auto py-4">
+  <!-- Back Link -->
+  <a [routerLink]="['/jogos-de-fe']"
+    class="items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors text-sm font-medium mb-6 inline-flex">
+    <span class="material-symbols-outlined text-base">arrow_back</span>
+    Voltar
+  </a>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+  <div class="flex justify-center items-center py-24">
+    <p-progressSpinner strokeWidth="4" animationDuration=".6s"></p-progressSpinner>
+  </div>
+  } @else if (errorMessage()) {
+  <!-- Error State -->
+  <div
+    class="bg-white dark:bg-[#1a112c] rounded-[24px] shadow-sm border border-red-200 dark:border-red-800/50 p-8 text-center">
+    <span class="material-symbols-outlined text-4xl text-red-500 mb-2">error</span>
+    <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-2">{{ errorMessage() }}</h3>
+    <a [routerLink]="['/jogos-de-fe']" class="text-sm font-semibold text-purple-600 dark:text-purple-400 hover:underline">
+      Retornar aos meus jogos de fé
+    </a>
+  </div>
+  } @else if (aposta(); as current) {
+
+  <!-- Main Details Card -->
+  <div
+    class="bg-white dark:bg-[#1a112c] rounded-[24px] shadow-sm border border-slate-200/80 dark:border-slate-800/60 p-6 sm:p-8 mb-8 transition-colors">
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+      <!-- Comprovante / Modality Visual & Meta Column -->
+      <div class="w-full sm:w-80 lg:w-72 shrink-0 flex flex-col gap-3">
+        <div
+          class="w-full h-60 lg:h-64 rounded-2xl overflow-hidden flex items-center justify-center border border-slate-200/80 dark:border-slate-700/80 relative"
+          [ngClass]="current.imagemUrl ? 'bg-slate-100 dark:bg-slate-800/80' : 'bg-gradient-to-br ' + config().corGradiente">
+          @if (current.imagemUrl) {
+          <img [src]="current.imagemUrl" [alt]="current.nome" class="w-full h-full object-contain p-2" />
+          } @else {
+          <div class="flex flex-col items-center justify-center gap-2 text-white/95 p-4 text-center">
+            <span class="material-symbols-outlined text-6xl drop-shadow-xs">
+              {{ config().icone }}
+            </span>
+            <span class="text-sm font-bold tracking-wide">{{ current.modalidade }}</span>
+            @if (current.numeroConcurso) {
+            <span class="text-xs font-semibold px-3 py-0.5 rounded-full bg-black/25">
+              Concurso {{ current.numeroConcurso }}
+            </span>
+            }
+          </div>
+          }
+        </div>
+
+        <!-- Badges abaixo da imagem -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5" [ngClass]="config().corBadge">
+            <span class="material-symbols-outlined text-[15px]">{{ config().icone }}</span>
+            {{ current.modalidade }}
+          </span>
+
+          @if (current.numeroConcurso) {
+          <span
+            class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/60">
+            Conc. {{ current.numeroConcurso }}
+          </span>
+          }
+
+          @if (current.isBolao) {
+          <span
+            class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">groups</span>
+            Bolão
+            @if (current.minhasCotas && current.totalCotas) {
+            ({{ current.minhasCotas }}/{{ current.totalCotas }})
+            }
+          </span>
+          }
+
+          @if (current.dataSorteio) {
+          <span
+            class="px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/60 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px]">event</span>
+            Sorteio {{ formatarData(current.dataSorteio) }}
+          </span>
+          } @else if (current.criadoEm) {
+          <span
+            class="px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/60 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px]">calendar_today</span>
+            Criado em {{ formatarData(current.criadoEm) }}
+          </span>
+          }
+        </div>
+      </div>
+
+      <!-- Info Column -->
+      <div class="flex-1 flex flex-col justify-between self-stretch min-w-0">
+        <div>
+          <!-- Status & Actions Row -->
+          <div class="flex items-center justify-between gap-3 mb-4 flex-wrap">
+            <div>
+              @switch (status()) {
+              @case ('Premiado') {
+              <span
+                class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40 inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px]">emoji_events</span>
+                Premiado
+              </span>
+              }
+              @case ('Não premiado') {
+              <span
+                class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px]">cancel</span>
+                Não premiado
+              </span>
+              }
+              @default {
+              <span
+                class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px]">hourglass_empty</span>
+                Aguardando sorteio
+              </span>
+              }
+              }
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap ml-auto">
+              @if (!resultado()) {
+              <button id="btn-registrar-resultado" type="button" (click)="openResultadoModal()"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]">task_alt</span>
+                Registrar resultado
+              </button>
+              }
+              <button type="button" (click)="openEditApostaModal()" title="Editar aposta"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]">edit</span>
+              </button>
+              <button type="button" (click)="onDeleteAposta()" title="Excluir aposta"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-xl transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]">delete</span>
+              </button>
+            </div>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+            {{ current.nome }}
+          </h1>
+
+          @if (current.descricao) {
+          <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
+            {{ current.descricao }}
+          </p>
+          }
+        </div>
+
+        <!-- Summary metrics bar inside card -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
+          <!-- Valor Apostado -->
+          <div
+            class="p-4 rounded-2xl bg-slate-50 dark:bg-[#130c25] border border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between">
+            <span
+              class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1 mb-1">
+              <span class="material-symbols-outlined text-sm">payments</span>
+              {{ current.isBolao && current.valorCota != null ? 'Minha cota' : 'Total apostado' }}
+            </span>
+            <div class="text-xl sm:text-2xl font-black text-slate-800 dark:text-slate-100">
+              {{ formatMoedaDisplay(custoEfetivo()) }}
+            </div>
+          </div>
+
+          <!-- Prêmio -->
+          <div
+            class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/40 flex flex-col justify-between">
+            <span
+              class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1 mb-1">
+              <span class="material-symbols-outlined text-sm">emoji_events</span>
+              Prêmio recebido
+            </span>
+            <div class="text-xl sm:text-2xl font-black text-emerald-700 dark:text-emerald-300">
+              {{ formatMoedaDisplay(valorPremio()) }}
+            </div>
+          </div>
+
+          <!-- Saldo Líquido -->
+          <div class="p-4 rounded-2xl border flex flex-col justify-between" [ngClass]="saldoLiquido() >= 0
+              ? 'bg-purple-50/80 dark:bg-purple-950/30 border-purple-200/80 dark:border-purple-800/40'
+              : 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200/80 dark:border-rose-800/40'">
+            <span class="text-xs font-semibold uppercase tracking-wider flex items-center gap-1 mb-1" [ngClass]="saldoLiquido() >= 0
+                ? 'text-purple-700 dark:text-purple-300'
+                : 'text-rose-700 dark:text-rose-300'">
+              <span class="material-symbols-outlined text-sm">
+                {{ saldoLiquido() >= 0 ? 'trending_up' : 'trending_down' }}
+              </span>
+              Saldo líquido
+            </span>
+            <div class="text-xl sm:text-2xl font-black" [ngClass]="saldoLiquido() >= 0
+                ? 'text-purple-700 dark:text-purple-300'
+                : 'text-rose-700 dark:text-rose-300'">
+              {{ formatMoedaDisplay(saldoLiquido()) }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Card: Resultado Conferido -->
+  @if (resultado(); as r) {
+  <section id="card-resultado-conferido"
+    class="relative overflow-hidden rounded-[24px] border shadow-sm p-6 sm:p-8 mb-8 animate-in fade-in duration-300"
+    [ngClass]="r.premiado
+      ? 'border-emerald-200/80 dark:border-emerald-800/50 bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-emerald-950/40 dark:via-[#1a112c] dark:to-teal-950/30'
+      : 'border-slate-200/80 dark:border-slate-800/60 bg-white dark:bg-[#1a112c]'">
+    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-2xl text-white flex items-center justify-center shrink-0 shadow-sm"
+          [ngClass]="r.premiado ? 'bg-emerald-600' : 'bg-slate-600'">
+          <span class="material-symbols-outlined text-2xl">{{ r.premiado ? 'emoji_events' : 'task_alt' }}</span>
+        </div>
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            {{ r.premiado ? 'Concurso premiado!' : 'Resultado conferido' }}
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
+            <span class="material-symbols-outlined text-[15px]">event</span>
+            Conferido em {{ formatarDataHora(r.conferidoEm) }}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-start">
+        <button id="btn-editar-resultado" type="button" (click)="openResultadoModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-purple-700 dark:text-purple-200 bg-purple-100 dark:bg-purple-900/50 hover:bg-purple-200 dark:hover:bg-purple-900/80 rounded-xl transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">edit</span>
+          Editar
+        </button>
+        <button id="btn-desfazer-resultado" type="button" (click)="onDesfazerResultado()" [disabled]="isSaving()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/70 hover:bg-white dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-colors cursor-pointer disabled:opacity-60">
+          <span class="material-symbols-outlined text-[16px]">undo</span>
+          Desfazer
+        </button>
+      </div>
+    </div>
+
+    <!-- Números sorteados -->
+    <div class="mt-5 space-y-3">
+      @if (config().isSuperSete && r.colunasSorteadas) {
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
+          Colunas sorteadas
+        </span>
+        <div class="flex flex-wrap gap-2">
+          @for (col of r.colunasSorteadas; track $index) {
+          <span
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-xs">
+            C{{ $index + 1 }}: {{ col[0] }}
+          </span>
+          }
+        </div>
+      </div>
+      } @else {
+      @if (r.dezenasSorteadas.length > 0) {
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
+          {{ config().hasSegundoSorteio ? '1º Sorteio' : 'Dezenas sorteadas' }}
+        </span>
+        <div class="flex flex-wrap gap-1.5">
+          @for (num of r.dezenasSorteadas; track num) {
+          <span
+            class="inline-flex items-center justify-center w-9 h-9 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-xs">
+            {{ formatarDezena(num, config().padLength) }}
+          </span>
+          }
+        </div>
+      </div>
+      }
+
+      @if (config().hasSegundoSorteio && r.dezenasSorteadas2 && r.dezenasSorteadas2.length > 0) {
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
+          2º Sorteio
+        </span>
+        <div class="flex flex-wrap gap-1.5">
+          @for (num of r.dezenasSorteadas2; track num) {
+          <span
+            class="inline-flex items-center justify-center w-9 h-9 rounded-full text-xs font-extrabold bg-teal-600 text-white shadow-xs">
+            {{ formatarDezena(num, config().padLength) }}
+          </span>
+          }
+        </div>
+      </div>
+      }
+
+      @if (r.trevosSorteados && r.trevosSorteados.length > 0) {
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Trevos sorteados:</span>
+        @for (t of r.trevosSorteados; track t) {
+        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-700 text-white">Trevo {{ t }}</span>
+        }
+      </div>
+      }
+
+      @if (r.mesSorteado) {
+      <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+        Mês sorteado: <span class="text-amber-600 dark:text-amber-400 font-bold">{{ r.mesSorteado }}</span>
+      </div>
+      }
+
+      @if (r.timeSorteado) {
+      <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+        Time sorteado: <span class="text-emerald-600 dark:text-emerald-400 font-bold">{{ r.timeSorteado }}</span>
+      </div>
+      }
+
+      @if (r.textoResultado) {
+      <div class="text-sm font-medium text-slate-700 dark:text-slate-200">
+        Resultado: {{ r.textoResultado }}
+      </div>
+      }
+      }
+    </div>
+
+    @if (r.observacao) {
+    <p
+      class="mt-4 pt-3 border-t border-slate-200/60 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line flex items-start gap-2">
+      <span class="material-symbols-outlined text-[18px] text-emerald-600 shrink-0">notes</span>
+      {{ r.observacao }}
+    </p>
+    }
+  </section>
+  }
+
+  <!-- Lista de Jogos / Volantes -->
+  <div
+    class="bg-white dark:bg-[#1a112c] rounded-[24px] shadow-sm border border-slate-200/80 dark:border-slate-800/60 p-6 sm:p-8 transition-colors">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="material-symbols-outlined text-purple-600 dark:text-purple-400">confirmation_number</span>
+          Meus jogos / volantes
+          <span
+            class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
+            {{ volantesComConferencia().length }} {{ volantesComConferencia().length === 1 ? 'jogo' : 'jogos' }}
+          </span>
+        </h3>
+        <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-0.5">
+          Dezenas registradas neste concurso.
+          @if (resultado()) {
+          Os números em verde indicam seus acertos!
+          }
+        </p>
+      </div>
+
+      <button id="btn-adicionar-volante" type="button" (click)="openAddVolanteModal()"
+        class="inline-flex items-center justify-center gap-2 bg-[#321764] hover:bg-[#25104d] text-white py-2.5 px-4 rounded-xl text-sm font-semibold shadow-sm transition-all self-start sm:self-auto cursor-pointer">
+        <span class="material-symbols-outlined text-lg">add</span>
+        Adicionar jogo
+      </button>
+    </div>
+
+    <!-- Empty state for volantes -->
+    @if (volantesComConferencia().length === 0) {
+    <div class="text-center py-12 px-4 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
+      <span class="material-symbols-outlined text-4xl text-slate-400 mb-2">confirmation_number</span>
+      <h4 class="text-base font-bold text-slate-700 dark:text-slate-300 mb-1">
+        Nenhum jogo cadastrado neste concurso
+      </h4>
+      <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-5">
+        Adicione as dezenas dos volantes apostados digitando, colando ou clicando nas bolinhas para guardar e conferir
+        depois.
+      </p>
+      <button type="button" (click)="openAddVolanteModal()"
+        class="inline-flex items-center gap-2 bg-[#321764] hover:bg-[#25104d] text-white py-2 px-4 rounded-xl text-xs font-semibold shadow-sm transition-all cursor-pointer">
+        <span class="material-symbols-outlined text-base">add</span>
+        Cadastrar primeiro jogo
+      </button>
+    </div>
+    } @else {
+
+    <!-- Volantes list -->
+    <div class="flex flex-col gap-3">
+      @for (item of volantesComConferencia(); track item.volante.id) {
+      <div
+        class="p-4 sm:p-5 rounded-2xl border transition-all flex flex-col gap-3"
+        [ngClass]="item.conferencia && item.conferencia.totalAcertos > 0
+          ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-300/70 dark:border-emerald-700/50'
+          : 'bg-slate-50/70 dark:bg-[#130c25] border-slate-200/80 dark:border-slate-800/80'">
+
+        <!-- Top row: title, hit badges, price & actions -->
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-sm font-bold text-slate-900 dark:text-white">
+              Jogo #{{ $index + 1 }}
+            </span>
+
+            @if (item.conferencia; as conf) {
+            @if (config().hasSegundoSorteio && conf.totalAcertos2 != null) {
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+              [ngClass]="conf.totalAcertos > 0 ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'">
+              1º: {{ conf.totalAcertos }} {{ conf.totalAcertos === 1 ? 'acerto' : 'acertos' }}
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+              [ngClass]="conf.totalAcertos2 > 0 ? 'bg-teal-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'">
+              2º: {{ conf.totalAcertos2 }} {{ conf.totalAcertos2 === 1 ? 'acerto' : 'acertos' }}
+            </span>
+            } @else if (config().isSuperSete) {
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+              [ngClass]="conf.totalAcertos > 0 ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'">
+              {{ conf.totalAcertos }} {{ conf.totalAcertos === 1 ? 'coluna' : 'colunas' }}
+            </span>
+            } @else {
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+              [ngClass]="conf.totalAcertos > 0 ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'">
+              {{ conf.totalAcertos }} {{ conf.totalAcertos === 1 ? 'acerto' : 'acertos' }}
+              @if (conf.totalTrevosAcertados != null) {
+              + {{ conf.totalTrevosAcertados }} {{ conf.totalTrevosAcertados === 1 ? 'trevo' : 'trevos' }}
+              }
+            </span>
+            }
+            }
+          </div>
+
+          <div class="flex items-center gap-3">
+            @if (item.volante.valor != null && item.volante.valor > 0) {
+            <span class="text-sm font-extrabold text-slate-800 dark:text-slate-200">
+              {{ formatMoedaDisplay(item.volante.valor) }}
+            </span>
+            }
+
+            <div class="flex items-center gap-1">
+              <button type="button" (click)="openEditVolanteModal(item.volante)" title="Editar jogo"
+                class="p-1.5 text-slate-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-lg transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-[19px]">edit</span>
+              </button>
+              <button type="button" (click)="onDeleteVolante(item.volante, $index)" title="Remover jogo"
+                class="p-1.5 text-slate-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-[19px]">delete</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dezenas / Colunas / Texto livre -->
+        @if (item.volante.colunas && item.volante.colunas.length === 7) {
+        <div class="flex flex-wrap gap-2">
+          @for (col of item.volante.colunas; track $index) {
+          <span class="px-2.5 py-1 rounded-xl text-xs font-bold border" [ngClass]="item.conferencia?.colunasAcertadas?.has($index)
+              ? 'bg-emerald-600 text-white border-emerald-500 ring-2 ring-emerald-300/70'
+              : 'bg-white dark:bg-[#1a112c] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'">
+            C{{ $index + 1 }}: {{ col.join(', ') }}
+          </span>
+          }
+        </div>
+        } @else if (item.volante.dezenas.length > 0) {
+        <div class="flex flex-wrap gap-1.5">
+          @for (num of item.volante.dezenas; track num) {
+          <span
+            class="inline-flex items-center justify-center w-9 h-9 rounded-full text-xs font-extrabold transition-all"
+            [ngClass]="item.conferencia
+              ? (isDezenaAcertada(num, item.conferencia)
+                  ? 'bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-300/80 dark:ring-emerald-500/60'
+                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400')
+              : config().corBolinha + ' shadow-xs'">
+            {{ formatarDezena(num, config().padLength) }}
+          </span>
+          }
+        </div>
+        }
+
+        @if (item.volante.textoLivre) {
+        <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+          {{ item.volante.textoLivre }}
+        </p>
+        }
+
+        <!-- Extras (Trevos, Mês, Time) -->
+        @if ((item.volante.trevos && item.volante.trevos.length > 0) || item.volante.mesDaSorte || item.volante.timeDoCoracao) {
+        <div class="flex items-center gap-2 flex-wrap text-xs">
+          @if (item.volante.trevos && item.volante.trevos.length > 0) {
+          <span class="text-slate-500 dark:text-slate-400 font-semibold">Trevos:</span>
+          @for (t of item.volante.trevos; track t) {
+          <span class="px-2 py-0.5 rounded-lg font-bold" [ngClass]="item.conferencia
+              ? (item.conferencia.trevosAcertados?.has(t)
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400')
+              : 'bg-blue-700 text-white'">
+            {{ t }}
+          </span>
+          }
+          }
+
+          @if (item.volante.mesDaSorte) {
+          <span class="px-2.5 py-0.5 rounded-lg font-semibold" [ngClass]="item.conferencia?.acertouMes
+              ? 'bg-emerald-600 text-white'
+              : 'bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300'">
+            Mês: {{ item.volante.mesDaSorte }}
+          </span>
+          }
+
+          @if (item.volante.timeDoCoracao) {
+          <span class="px-2.5 py-0.5 rounded-lg font-semibold" [ngClass]="item.conferencia?.acertouTime
+              ? 'bg-emerald-600 text-white'
+              : 'bg-lime-100 dark:bg-lime-950/50 text-lime-800 dark:text-lime-300'">
+            Time: {{ item.volante.timeDoCoracao }}
+          </span>
+          }
+        </div>
+        }
+
+        <!-- Metadados -->
+        @if (item.volante.observacao || item.volante.criadoEm) {
+        <div class="flex items-center gap-3 flex-wrap text-xs text-slate-500 dark:text-slate-400">
+          @if (item.volante.criadoEm) {
+          <span class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">calendar_today</span>
+            {{ formatarData(item.volante.criadoEm) }}
+          </span>
+          }
+          @if (item.volante.observacao) {
+          <span class="inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">info</span>
+            {{ item.volante.observacao }}
+          </span>
+          }
+        </div>
+        }
+
+      </div>
+      }
+    </div>
+    }
+  </div>
+
+  <!-- Modal: Adicionar / Editar Volante -->
+  @if (isVolanteModalOpen()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div class="absolute inset-0" (click)="closeVolanteModal()"></div>
+
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-volante-titulo"
+      class="relative bg-white dark:bg-[#1a112c] rounded-[24px] shadow-2xl border border-slate-200/80 dark:border-slate-800/80 max-w-xl w-full p-6 sm:p-7 z-10 animate-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+        <h3 id="modal-volante-titulo"
+          class="text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <span class="material-symbols-outlined text-purple-600 dark:text-purple-400">
+            {{ isEditVolanteMode() ? 'edit_note' : 'add_circle' }}
+          </span>
+          {{ isEditVolanteMode() ? 'Editar jogo' : 'Adicionar jogo / volante' }}
+        </h3>
+        <button type="button" (click)="closeVolanteModal()" aria-label="Fechar"
+          class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="formVolante" (ngSubmit)="onSaveVolante()" class="space-y-4">
+        <app-volante-picker
+          [modalidade]="current.modalidade"
+          mode="volante"
+          label="Dezenas do jogo"
+          [dezenas]="volanteDezenas()"
+          (dezenasChange)="volanteDezenas.set($event)"
+          [colunas]="volanteColunas()"
+          (colunasChange)="volanteColunas.set($event)"
+          [trevos]="volanteTrevos()"
+          (trevosChange)="volanteTrevos.set($event)"
+          [mesDaSorte]="volanteMesDaSorte()"
+          (mesDaSorteChange)="volanteMesDaSorte.set($event)"
+          [timeDoCoracao]="volanteTimeDoCoracao()"
+          (timeDoCoracaoChange)="volanteTimeDoCoracao.set($event)"
+          [textoLivre]="volanteTextoLivre()"
+          (textoLivreChange)="volanteTextoLivre.set($event)"
+        />
+
+        <!-- Valor e Observação -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div>
+            <label for="modal-volante-valor"
+              class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Valor do jogo (opcional)
+            </label>
+            <input id="modal-volante-valor" type="text" formControlName="valor" currencyMask
+              [options]="{ prefix: 'R$ ', thousands: '.', decimal: ',', align: 'left', allowNegative: false }"
+              placeholder="R$ 0,00"
+              class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500" />
+          </div>
+
+          <div>
+            <label for="modal-volante-obs"
+              class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Observação (opcional)
+            </label>
+            <input id="modal-volante-obs" type="text" formControlName="observacao" maxlength="150"
+              placeholder="Ex: Surpresinha, 7 dezenas..."
+              class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500" />
+          </div>
+        </div>
+
+        @if (volanteError()) {
+        <div
+          class="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-xs sm:text-sm font-medium flex items-center gap-2">
+          <span class="material-symbols-outlined text-lg">error</span>
+          {{ volanteError() }}
+        </div>
+        }
+
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" (click)="closeVolanteModal()"
+            class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm transition-colors cursor-pointer">
+            Cancelar
+          </button>
+          <button id="btn-salvar-volante" type="submit" [disabled]="isSaving()"
+            class="px-5 py-2 rounded-xl bg-[#321764] hover:bg-[#25104d] text-white font-semibold text-sm shadow-sm transition-all disabled:opacity-60 cursor-pointer">
+            {{ isSaving() ? 'Salvando...' : 'Salvar jogo' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+
+  <!-- Modal: Registrar / Editar Resultado -->
+  @if (isResultadoModalOpen()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div class="absolute inset-0" (click)="closeResultadoModal()"></div>
+
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-resultado-titulo"
+      class="relative bg-white dark:bg-[#1a112c] rounded-[24px] shadow-2xl border border-slate-200/80 dark:border-slate-800/80 max-w-xl w-full p-6 sm:p-7 z-10 animate-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+        <h3 id="modal-resultado-titulo"
+          class="text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400">emoji_events</span>
+          {{ resultado() ? 'Editar resultado' : 'Registrar resultado do concurso' }}
+        </h3>
+        <button type="button" (click)="closeResultadoModal()" aria-label="Fechar"
+          class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="formResultado" (ngSubmit)="onSaveResultado()" class="space-y-4">
+        <app-volante-picker
+          [modalidade]="current.modalidade"
+          mode="sorteio"
+          [label]="config().hasSegundoSorteio ? 'Dezenas do 1º sorteio' : 'Dezenas sorteadas'"
+          [dezenas]="resDezenas1()"
+          (dezenasChange)="resDezenas1.set($event)"
+          [colunas]="resColunas()"
+          (colunasChange)="resColunas.set($event)"
+          [trevos]="resTrevos()"
+          (trevosChange)="resTrevos.set($event)"
+          [mesDaSorte]="resMes()"
+          (mesDaSorteChange)="resMes.set($event)"
+          [timeDoCoracao]="resTime()"
+          (timeDoCoracaoChange)="resTime.set($event)"
+          [textoLivre]="resTexto()"
+          (textoLivreChange)="resTexto.set($event)"
+        />
+
+        @if (config().hasSegundoSorteio) {
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+          <app-volante-picker
+            [modalidade]="current.modalidade"
+            mode="sorteio"
+            label="Dezenas do 2º sorteio"
+            [showExtras]="false"
+            [dezenas]="resDezenas2()"
+            (dezenasChange)="resDezenas2.set($event)"
+          />
+        </div>
+        }
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <!-- Valor do prêmio -->
+          <div>
+            <label for="modal-resultado-premio"
+              class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Valor ganho em prêmio (R$) <span class="text-red-500">*</span>
+            </label>
+            <input id="modal-resultado-premio" type="text" formControlName="valorPremio" currencyMask
+              [options]="{ prefix: 'R$ ', thousands: '.', decimal: ',', align: 'left', allowNegative: false }"
+              placeholder="R$ 0,00"
+              class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500" />
+          </div>
+
+          <!-- Data/hora da conferência -->
+          <div>
+            <label for="modal-resultado-data"
+              class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Data e horário <span class="text-red-500">*</span>
+            </label>
+            <input id="modal-resultado-data" type="datetime-local" formControlName="conferidoEm"
+              class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm dark:[color-scheme:dark]" />
+          </div>
+        </div>
+
+        @if (config().isLivre) {
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm font-semibold text-slate-700 dark:text-slate-200">
+          <input type="checkbox" formControlName="premiadoManual" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+          Marcar como premiado (ex.: prêmio físico / não monetário)
+        </label>
+        }
+
+        <div>
+          <label for="modal-resultado-obs"
+            class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            Observação (opcional)
+          </label>
+          <textarea id="modal-resultado-obs" formControlName="observacao" rows="2" maxlength="400"
+            placeholder="Ex: Quadra no jogo #2, prêmio dividido no bolão..."
+            class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm resize-none"></textarea>
+        </div>
+
+        @if (resultadoError()) {
+        <div
+          class="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-xs sm:text-sm font-medium flex items-center gap-2">
+          <span class="material-symbols-outlined text-lg">error</span>
+          {{ resultadoError() }}
+        </div>
+        }
+
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" (click)="closeResultadoModal()"
+            class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm transition-colors cursor-pointer">
+            Cancelar
+          </button>
+          <button id="btn-salvar-resultado" type="submit" [disabled]="isSaving()"
+            class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-all disabled:opacity-60 cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">task_alt</span>
+            {{ isSaving() ? 'Salvando...' : 'Salvar resultado' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+
+  <!-- Modal: Editar Dados da Aposta -->
+  @if (isEditApostaModalOpen()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div class="absolute inset-0" (click)="closeEditApostaModal()"></div>
+
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-edit-aposta-titulo"
+      class="relative bg-white dark:bg-[#1a112c] rounded-[24px] shadow-2xl border border-slate-200/80 dark:border-slate-800/80 max-w-lg w-full p-6 sm:p-7 z-10 animate-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+        <h3 id="modal-edit-aposta-titulo"
+          class="text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <span class="material-symbols-outlined text-purple-600 dark:text-purple-400">edit_note</span>
+          Editar informações da aposta
+        </h3>
+        <button type="button" (click)="closeEditApostaModal()" aria-label="Fechar"
+          class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="formAposta" (ngSubmit)="onSaveAposta()" class="space-y-4">
+        <div>
+          <label for="edit-aposta-nome" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            Nome da aposta <span class="text-red-500">*</span>
+          </label>
+          <input id="edit-aposta-nome" type="text" formControlName="nome"
+            class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm" />
+        </div>
+
+        <div>
+          <label for="edit-aposta-modalidade" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            Modalidade <span class="text-red-500">*</span>
+          </label>
+          <select id="edit-aposta-modalidade" formControlName="modalidade"
+            class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm cursor-pointer">
+            @for (mod of modalidades; track mod) {
+            <option [value]="mod">{{ mod }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-aposta-concurso" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Nº do concurso
+            </label>
+            <input id="edit-aposta-concurso" type="text" formControlName="numeroConcurso"
+              class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm" />
+          </div>
+          <div>
+            <label for="edit-aposta-data" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+              Data do sorteio
+            </label>
+            <input id="edit-aposta-data" type="date" formControlName="dataSorteio"
+              class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm dark:[color-scheme:dark]" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#130c25] border border-slate-200/80 dark:border-slate-800">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">
+            <input type="checkbox" formControlName="isBolao" class="w-4 h-4 rounded accent-purple-600 cursor-pointer" />
+            É bolão?
+          </label>
+          @if (formAposta.get('isBolao')?.value) {
+          <div class="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                Valor da sua cota (R$)
+              </label>
+              <input type="text" formControlName="valorCota" currencyMask
+                [options]="{ prefix: 'R$ ', thousands: '.', decimal: ',', align: 'left', allowNegative: false }"
+                placeholder="R$ 0,00"
+                class="w-full px-3.5 py-2 bg-white dark:bg-[#1a112c] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <input type="number" min="1" formControlName="minhasCotas" placeholder="Suas cotas"
+                class="w-full px-3.5 py-2 bg-white dark:bg-[#1a112c] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm" />
+              <input type="number" min="1" formControlName="totalCotas" placeholder="Total de cotas"
+                class="w-full px-3.5 py-2 bg-white dark:bg-[#1a112c] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm" />
+            </div>
+          </div>
+          }
+        </div>
+
+        <div>
+          <label for="edit-aposta-desc" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            Observações
+          </label>
+          <textarea id="edit-aposta-desc" formControlName="descricao" rows="2"
+            class="w-full px-3.5 py-2 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm resize-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            Foto do comprovante
+          </label>
+          @if (previewUrl()) {
+          <div
+            class="relative w-full h-32 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 mb-2 bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+            <img [src]="previewUrl()" alt="Preview do comprovante" class="w-full h-full object-contain" />
+            <button type="button" (click)="previewUrl.set(null); selectedFile.set(null)"
+              class="absolute top-2 right-2 bg-red-600 text-white rounded-lg p-1.5 shadow-md hover:bg-red-700 cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">delete</span>
+            </button>
+          </div>
+          }
+          <label
+            class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold transition-colors border border-slate-200 dark:border-slate-700">
+            <span class="material-symbols-outlined text-base">upload_file</span>
+            {{ previewUrl() ? 'Trocar comprovante' : 'Enviar comprovante' }}
+            <input type="file" accept="image/*" (change)="onFileSelected($event)" class="hidden" />
+          </label>
+        </div>
+
+        @if (editApostaError()) {
+        <div
+          class="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-xs font-medium">
+          {{ editApostaError() }}
+        </div>
+        }
+
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" (click)="closeEditApostaModal()"
+            class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-sm cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" [disabled]="isSaving()"
+            class="px-5 py-2 rounded-xl bg-[#321764] hover:bg-[#25104d] text-white font-semibold text-sm shadow-sm disabled:opacity-60 cursor-pointer">
+            Salvar alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+  }
+</div>

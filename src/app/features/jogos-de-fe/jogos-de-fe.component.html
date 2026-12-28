@@ -1,0 +1,598 @@
+<div class="max-w-8xl mx-auto py-4">
+  <!-- Back Link (Desktop Only) -->
+  <a [routerLink]="navigationHistory.previousRoute()"
+    class="items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors text-sm font-medium mb-6 hidden sm:inline-flex">
+    <span class="material-symbols-outlined text-base">arrow_back</span>
+    Voltar
+  </a>
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <h2
+        class="text-[30px] font-bold text-slate-900 dark:text-white tracking-tight leading-tight flex items-center gap-3">
+        Jogos de fé
+      </h2>
+      <p class="text-slate-500 dark:text-slate-400 text-sm sm:text-base mt-1">
+        Cadastre seus concursos e bolões, guarde as dezenas jogadas e confira seus acertos.
+      </p>
+    </div>
+
+    <button id="btn-nova-aposta" type="button" (click)="openNewModal()"
+      class="inline-flex items-center justify-center gap-2 bg-[#321764] hover:bg-[#25104d] text-white py-3 px-5 rounded-2xl text-sm font-semibold shadow-sm hover:shadow-md transition-all self-start sm:self-auto cursor-pointer">
+      <span class="material-symbols-outlined text-lg">add</span>
+      Nova aposta
+    </button>
+  </div>
+
+  <!-- Search and Filters -->
+  <div
+    class="flex flex-col gap-4 mb-8 bg-white dark:bg-[#1a112c] p-4 sm:p-5 rounded-[24px] border border-slate-200/80 dark:border-slate-800/50 shadow-xs">
+    <!-- Search Bar -->
+    <div class="relative w-full">
+      <span
+        class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xl pointer-events-none">
+        search
+      </span>
+      <input type="text" [value]="filtroTexto()" (input)="onSearchChange($event)"
+        placeholder="Buscar por nome, descrição ou nº do concurso..."
+        class="w-full pl-11 pr-4 py-2.5 bg-slate-50 dark:bg-[#130c25] border border-slate-200 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-purple-500 text-sm transition-all" />
+      @if (filtroTexto()) {
+      <button type="button" (click)="filtroTexto.set('')"
+        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+        <span class="material-symbols-outlined text-lg">close</span>
+      </button>
+      }
+    </div>
+
+    <!-- Status Filter -->
+    <div
+      class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 self-start w-full md:w-auto overflow-x-auto pb-1 scrollbar-none"
+      role="group" aria-label="Filtrar por status">
+      @for (opt of statusOpcoes; track opt.valor) {
+      <button type="button" [id]="'filtro-status-' + opt.valor.toLowerCase().replace(' ', '-')"
+        (click)="setStatus(opt.valor)" [attr.aria-pressed]="filtroStatus() === opt.valor"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer"
+        [ngClass]="filtroStatus() === opt.valor
+          ? (opt.valor === 'Premiados'
+              ? 'bg-emerald-600 text-white shadow-xs'
+              : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs')
+          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'">
+        <span class="material-symbols-outlined text-[16px]">{{ opt.icone }}</span>
+        {{ opt.valor }}
+        @if (opt.valor === 'Premiados' && totalPremiados() > 0) {
+        <span class="text-[10px] px-1.5 rounded-full"
+          [ngClass]="filtroStatus() === opt.valor ? 'bg-white/25' : 'bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300'">
+          {{ totalPremiados() }}
+        </span>
+        }
+        @if (opt.valor === 'Aguardando' && totalAguardando() > 0) {
+        <span class="text-[10px] px-1.5 rounded-full"
+          [ngClass]="filtroStatus() === opt.valor ? 'bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'">
+          {{ totalAguardando() }}
+        </span>
+        }
+      </button>
+      }
+    </div>
+
+    <!-- Modalidade Pills -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <button type="button" (click)="setModalidade('Todas')"
+        class="px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all cursor-pointer"
+        [ngClass]="filtroModalidade() === 'Todas'
+          ? 'bg-[#421b7b] text-white shadow-xs'
+          : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'">
+        Todas
+      </button>
+
+      @for (mod of modalidades; track mod) {
+      <button type="button" (click)="setModalidade(mod)"
+        class="px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 flex items-center gap-1.5 transition-all cursor-pointer"
+        [ngClass]="filtroModalidade() === mod
+          ? 'bg-[#421b7b] text-white shadow-xs'
+          : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'">
+        <span class="material-symbols-outlined text-[16px]">{{ modalidadeConfigs[mod].icone }}</span>
+        {{ mod }}
+      </button>
+      }
+    </div>
+
+    <!-- Results Counter -->
+    <div
+      class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-800/60">
+      <span>
+        Exibindo <strong>{{ totalFiltradas() }}</strong> de <strong>{{ totalApostas() }}</strong> apostas
+      </span>
+      @if (hasFiltrosAtivos()) {
+      <button type="button" (click)="limparFiltros()"
+        class="text-purple-600 dark:text-purple-400 hover:underline font-medium cursor-pointer">
+        Limpar filtros
+      </button>
+      }
+    </div>
+  </div>
+
+  @if (loadError()) {
+  <div
+    class="p-4 mb-6 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm font-medium flex items-center gap-2">
+    <span class="material-symbols-outlined text-lg">error</span>
+    {{ loadError() }}
+  </div>
+  }
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+  <div class="flex justify-center items-center py-20">
+    <p-progressSpinner strokeWidth="4" animationDuration=".6s"></p-progressSpinner>
+  </div>
+  } @else {
+
+  <!-- Empty State (No bets registered at all) -->
+  @if (apostas().length === 0) {
+  <div
+    class="bg-white dark:bg-[#1a112c] rounded-[24px] shadow-sm border border-slate-200/80 dark:border-slate-800/50 p-8 sm:p-14 text-center transition-colors">
+    <div
+      class="w-18 h-18 rounded-2xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-300 flex items-center justify-center mx-auto mb-4">
+      <span class="material-symbols-outlined text-4xl">confirmation_number</span>
+    </div>
+    <h3 class="text-xl font-bold text-slate-800 dark:text-slate-200 mb-2">
+      Nenhum jogo de fé cadastrado ainda
+    </h3>
+    <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md mx-auto">
+      Cadastre seus concursos da Mega-Sena, Lotofácil, bolões ou qualquer outro jogo, guarde suas dezenas e confira os
+      acertos de forma simples.
+    </p>
+    <button type="button" (click)="openNewModal()"
+      class="inline-flex items-center gap-2 bg-[#321764] hover:bg-[#25104d] text-white py-3 px-6 rounded-xl text-sm font-semibold shadow-sm transition-all cursor-pointer">
+      <span class="material-symbols-outlined text-lg">add</span>
+      Cadastrar minha primeira aposta
+    </button>
+  </div>
+  }
+
+  <!-- Empty State for Filters -->
+  @if (apostas().length > 0 && apostasFiltradas().length === 0) {
+  <div
+    class="bg-white dark:bg-[#1a112c] rounded-[24px] shadow-sm border border-slate-200/80 dark:border-slate-800/50 p-8 text-center">
+    <span class="material-symbols-outlined text-4xl text-slate-400 mb-2">search_off</span>
+    <h4 class="text-base font-bold text-slate-700 dark:text-slate-300 mb-1">Nenhuma aposta encontrada</h4>
+    <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+      Tente buscar por outro termo ou selecione outra modalidade ou status.
+    </p>
+    <button type="button" (click)="limparFiltros()"
+      class="text-sm font-semibold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer">
+      Limpar busca e filtros
+    </button>
+  </div>
+  }
+
+  <!-- Cards Grid -->
+  @if (apostasFiltradas().length > 0) {
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+    @for (aposta of apostasFiltradas(); track aposta.id) {
+    <div (click)="goToDetalhes(aposta)"
+      class="bg-white dark:bg-[#1a112c] rounded-[24px] shadow-sm border border-slate-200/80 dark:border-slate-800/60 overflow-hidden hover:shadow-lg hover:border-purple-400/50 dark:hover:border-purple-600/50 transition-all flex flex-col cursor-pointer group">
+
+      <!-- Image / Modality Visual Header -->
+      <div class="relative w-full h-44 flex items-center justify-center overflow-hidden"
+        [ngClass]="aposta.imagemUrl ? 'bg-slate-100 dark:bg-slate-800/80' : 'bg-gradient-to-br ' + modalidadeConfigs[aposta.modalidade].corGradiente">
+        @if (aposta.imagemUrl) {
+        <img [src]="aposta.imagemUrl" [alt]="aposta.nome"
+          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+        } @else {
+        <div class="flex flex-col items-center justify-center gap-1 text-white/90 select-none">
+          <span class="material-symbols-outlined text-5xl drop-shadow-xs">
+            {{ modalidadeConfigs[aposta.modalidade].icone }}
+          </span>
+          @if (aposta.numeroConcurso) {
+          <span class="text-xs font-bold tracking-wide uppercase bg-black/20 px-2.5 py-0.5 rounded-full">
+            Conc. {{ aposta.numeroConcurso }}
+          </span>
+          }
+        </div>
+        }
+
+        <!-- Modalidade Badge -->
+        <span
+          class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100 backdrop-blur-xs border border-white/20 shadow-xs flex items-center gap-1">
+          <span class="material-symbols-outlined text-[13px]">{{ modalidadeConfigs[aposta.modalidade].icone }}</span>
+          {{ aposta.modalidade }}
+        </span>
+
+        <!-- Volantes Count Badge -->
+        <span
+          class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#421b7b]/90 text-white backdrop-blur-xs shadow-xs flex items-center gap-1">
+          <span class="material-symbols-outlined text-[12px]">confirmation_number</span>
+          {{ (aposta.volantes?.length || 0) }} {{ (aposta.volantes?.length === 1 ? 'jogo' : 'jogos') }}
+        </span>
+
+        <!-- Status & Bolão Badges -->
+        <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-1.5 flex-wrap">
+          @switch (getStatusAposta(aposta)) {
+          @case ('Premiado') {
+          <span
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white shadow-sm flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">emoji_events</span>
+            Premiado
+          </span>
+          }
+          @case ('Não premiado') {
+          <span
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-700/90 text-white shadow-sm flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">cancel</span>
+            Não premiado
+          </span>
+          }
+          @default {
+          <span
+            class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-black/45 text-white backdrop-blur-xs shadow-sm flex items-center gap-1">
+            <span class="material-symbols-outlined text-[14px]">hourglass_empty</span>
+            Aguardando
+          </span>
+          }
+          }
+
+          @if (aposta.isBolao) {
+          <span
+            class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-900 shadow-xs flex items-center gap-0.5">
+            <span class="material-symbols-outlined text-[12px]">groups</span>
+            Bolão
+          </span>
+          }
+        </div>
+      </div>
+
+      <!-- Card Body -->
+      <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+        <div>
+          <h3
+            class="font-bold text-slate-900 dark:text-white text-base leading-snug line-clamp-1 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors"
+            [title]="aposta.nome">
+            {{ aposta.nome }}
+          </h3>
+
+          @if (aposta.descricao) {
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed"
+            [title]="aposta.descricao">
+            {{ aposta.descricao }}
+          </p>
+          } @else {
+          <p class="text-xs text-slate-400 dark:text-slate-600 mt-1 italic">
+            Sem observações informadas
+          </p>
+          }
+
+          <div class="flex items-center gap-3 flex-wrap mt-2 text-[11px] text-slate-400 dark:text-slate-500">
+            @if (aposta.dataSorteio) {
+            <span class="inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[13px]">event</span>
+              Sorteio {{ formatarData(aposta.dataSorteio) }}
+            </span>
+            } @else if (aposta.criadoEm) {
+            <span class="inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[13px]">calendar_today</span>
+              {{ formatarData(aposta.criadoEm) }}
+            </span>
+            }
+          </div>
+        </div>
+
+        <!-- Financial Info -->
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-end justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+              {{ aposta.isBolao && aposta.valorCota != null ? 'Minha cota' : 'Valor apostado' }}
+            </span>
+            <div class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
+              {{ formatMoedaDisplay(calcularCustoEfetivo(aposta)) }}
+            </div>
+          </div>
+
+          @if (aposta.resultado && aposta.resultado.valorPremio > 0) {
+          <div class="text-right">
+            <span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">
+              Prêmio
+            </span>
+            <div class="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400">
+              {{ formatMoedaDisplay(aposta.resultado.valorPremio) }}
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+
+      <!-- Card Actions Footer -->
+      <div
+        class="px-4 py-3 bg-slate-50/70 dark:bg-slate-900/30 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between">
+        <span
+          class="text-xs font-semibold text-purple-600 dark:text-purple-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+          Ver jogos
+          <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+        </span>
+
+        <div class="flex items-center gap-1">
+          <button type="button" (click)="openEditModal(aposta, $event)" title="Editar aposta"
+            class="p-1.5 text-slate-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-lg transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">edit</span>
+          </button>
+          <button type="button" (click)="deleteAposta(aposta, $event)" title="Excluir aposta"
+            class="p-1.5 text-slate-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">delete</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+    }
+  </div>
+  }
+
+  }
+
+  <!-- Resumo Financeiro Reativo -->
+  @if (apostasFiltradas().length > 0) {
+  <div id="resumo-jogos-de-fe"
+    class="bg-white dark:bg-[#1a112c] rounded-[24px] shadow-sm border border-slate-200/80 dark:border-slate-800/60 p-6 sm:p-8 mt-8 transition-colors">
+    <div class="flex items-center gap-2 mb-5 flex-wrap">
+      <span class="material-symbols-outlined text-purple-600 dark:text-purple-400">analytics</span>
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+        Resumo dos seus jogos
+      </h3>
+      <span
+        class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
+        {{ totalFiltradas() }} {{ totalFiltradas() === 1 ? 'aposta' : 'apostas' }}
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <!-- Total Apostado -->
+      <div
+        class="p-4 rounded-2xl bg-slate-50 dark:bg-[#130c25] border border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between">
+        <span
+          class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1 mb-1">
+          <span class="material-symbols-outlined text-sm">payments</span>
+          Total apostado
+        </span>
+        <div class="text-xl sm:text-2xl font-black text-slate-800 dark:text-slate-100">
+          {{ formatMoedaDisplay(resumoFinanceiro().totalApostado) }}
+        </div>
+        <span class="text-[11px] text-slate-500/70 dark:text-slate-400/60 mt-1">
+          Soma dos jogos e cotas de bolões exibidos
+        </span>
+      </div>
+
+      <!-- Total em Prêmios -->
+      <div
+        class="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/40 flex flex-col justify-between">
+        <span
+          class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1 mb-1">
+          <span class="material-symbols-outlined text-sm">emoji_events</span>
+          Total em prêmios
+        </span>
+        <div class="text-xl sm:text-2xl font-black text-emerald-700 dark:text-emerald-300">
+          {{ formatMoedaDisplay(resumoFinanceiro().totalPremios) }}
+        </div>
+        <span class="text-[11px] text-emerald-600/70 dark:text-emerald-400/60 mt-1">
+          Prêmios recebidos nas apostas filtradas
+        </span>
+      </div>
+
+      <!-- Saldo Líquido -->
+      <div class="p-4 rounded-2xl border flex flex-col justify-between" [ngClass]="resumoFinanceiro().saldoLiquido >= 0
+          ? 'bg-purple-50/80 dark:bg-purple-950/30 border-purple-200/80 dark:border-purple-800/40'
+          : 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200/80 dark:border-rose-800/40'">
+        <span class="text-xs font-semibold uppercase tracking-wider flex items-center gap-1 mb-1" [ngClass]="resumoFinanceiro().saldoLiquido >= 0
+            ? 'text-purple-700 dark:text-purple-300'
+            : 'text-rose-700 dark:text-rose-300'">
+          <span class="material-symbols-outlined text-sm">
+            {{ resumoFinanceiro().saldoLiquido >= 0 ? 'trending_up' : 'trending_down' }}
+          </span>
+          Saldo líquido
+        </span>
+        <div class="text-xl sm:text-2xl font-black" [ngClass]="resumoFinanceiro().saldoLiquido >= 0
+            ? 'text-purple-700 dark:text-purple-300'
+            : 'text-rose-700 dark:text-rose-300'">
+          {{ formatMoedaDisplay(resumoFinanceiro().saldoLiquido) }}
+        </div>
+        <span class="text-[11px] mt-1" [ngClass]="resumoFinanceiro().saldoLiquido >= 0
+            ? 'text-purple-600/70 dark:text-purple-400/60'
+            : 'text-rose-600/70 dark:text-rose-400/60'">
+          Prêmios menos total apostado
+        </span>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Modal Dialog: Nova / Editar Aposta -->
+  @if (isModalOpen()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div class="absolute inset-0" (click)="closeModal()"></div>
+
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-aposta-titulo"
+      class="relative bg-white dark:bg-[#1a112c] rounded-[24px] shadow-2xl border border-slate-200/80 dark:border-slate-800/80 max-w-lg w-full p-6 sm:p-7 z-10 animate-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+        <h3 id="modal-aposta-titulo"
+          class="text-xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+          <span class="material-symbols-outlined text-purple-600 dark:text-purple-400">
+            {{ isEditMode() ? 'edit_note' : 'add_circle' }}
+          </span>
+          {{ isEditMode() ? 'Editar aposta' : 'Nova aposta' }}
+        </h3>
+        <button type="button" (click)="closeModal()" aria-label="Fechar"
+          class="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+
+      <form [formGroup]="apostaForm" (ngSubmit)="onSubmit()" class="space-y-4">
+        <!-- Nome da Aposta -->
+        <div>
+          <label for="modal-aposta-nome" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            Nome da aposta / concurso <span class="text-red-500">*</span>
+          </label>
+          <input #apostaNomeInput id="modal-aposta-nome" type="text" formControlName="nome"
+            placeholder="Ex: Mega da Virada 2026, Bolão do Trabalho..."
+            class="w-full px-4 py-2.5 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all text-sm" />
+          @if (apostaForm.get('nome')?.touched && apostaForm.get('nome')?.invalid) {
+          <div class="text-red-500 text-xs mt-1 font-medium">O nome da aposta é obrigatório.</div>
+          }
+        </div>
+
+        <!-- Modalidade -->
+        <div>
+          <label for="modal-aposta-modalidade"
+            class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            Modalidade <span class="text-red-500">*</span>
+          </label>
+          <select id="modal-aposta-modalidade" formControlName="modalidade"
+            class="w-full px-4 py-2.5 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all text-sm cursor-pointer">
+            @for (mod of modalidades; track mod) {
+            <option [value]="mod">{{ mod }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Nº Concurso e Data do Sorteio -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="modal-aposta-concurso"
+              class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Nº do concurso (opcional)
+            </label>
+            <input id="modal-aposta-concurso" type="text" formControlName="numeroConcurso" placeholder="Ex: 2810"
+              class="w-full px-4 py-2.5 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all text-sm" />
+          </div>
+
+          <div>
+            <label for="modal-aposta-data"
+              class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Data do sorteio (opcional)
+            </label>
+            <input id="modal-aposta-data" type="date" formControlName="dataSorteio"
+              class="w-full px-4 py-2.5 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all text-sm dark:[color-scheme:dark]" />
+          </div>
+        </div>
+
+        <!-- Toggle Bolão -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#130c25] border border-slate-200/80 dark:border-slate-800">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="modal-aposta-bolao" type="checkbox" formControlName="isBolao"
+              class="w-4 h-4 rounded accent-purple-600 cursor-pointer" />
+            <span class="text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base text-amber-500">groups</span>
+              É bolão?
+            </span>
+          </label>
+
+          @if (apostaForm.get('isBolao')?.value) {
+          <div class="mt-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
+            <div>
+              <label for="modal-aposta-cota"
+                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                Valor da sua cota (R$) — prevalece como seu custo real
+              </label>
+              <input id="modal-aposta-cota" type="text" formControlName="valorCota" currencyMask
+                [options]="{ prefix: 'R$ ', thousands: '.', decimal: ',', align: 'left', allowNegative: false }"
+                placeholder="R$ 0,00"
+                class="w-full px-3.5 py-2 bg-white dark:bg-[#1a112c] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="modal-aposta-minhas-cotas"
+                  class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                  Suas cotas (opcional)
+                </label>
+                <input id="modal-aposta-minhas-cotas" type="number" min="1" formControlName="minhasCotas"
+                  placeholder="Ex: 1"
+                  class="w-full px-3.5 py-2 bg-white dark:bg-[#1a112c] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm" />
+              </div>
+              <div>
+                <label for="modal-aposta-total-cotas"
+                  class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                  Total de cotas (opcional)
+                </label>
+                <input id="modal-aposta-total-cotas" type="number" min="1" formControlName="totalCotas"
+                  placeholder="Ex: 10"
+                  class="w-full px-3.5 py-2 bg-white dark:bg-[#1a112c] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-sm" />
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+
+        <!-- Descrição -->
+        <div>
+          <label for="modal-aposta-descricao"
+            class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            Observações / Detalhes
+          </label>
+          <textarea id="modal-aposta-descricao" formControlName="descricao" rows="2"
+            placeholder="Ex: Feito na lotérica do centro, jogos fixos da família..."
+            class="w-full px-4 py-2.5 bg-white dark:bg-[#130c25] border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 transition-all text-sm resize-none"></textarea>
+        </div>
+
+        <!-- Comprovante / Imagem -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            Foto do bilhete / comprovante (opcional)
+          </label>
+
+          @if (previewUrl()) {
+          <div
+            class="relative w-full h-36 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 mb-2 bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+            <img [src]="previewUrl()" alt="Preview do comprovante" class="w-full h-full object-contain" />
+            <button type="button" (click)="removeImage()" title="Remover imagem"
+              class="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white rounded-lg p-1.5 shadow-md transition-colors cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]">delete</span>
+            </button>
+          </div>
+          }
+
+          <div class="flex items-center gap-3 flex-wrap">
+            <label
+              class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold transition-colors border border-slate-200 dark:border-slate-700">
+              <span class="material-symbols-outlined text-base">upload_file</span>
+              {{ previewUrl() ? 'Trocar comprovante' : 'Escolher imagem...' }}
+              <input type="file" accept="image/*" (change)="onFileSelected($event)" class="hidden" />
+            </label>
+            <span class="text-xs text-slate-400 dark:text-slate-500">Máximo 5MB (PNG, JPG, WebP)</span>
+          </div>
+        </div>
+
+        <!-- Mensagem de Erro -->
+        @if (errorMessage()) {
+        <div
+          class="p-3 rounded-xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm font-medium flex items-center gap-2">
+          <span class="material-symbols-outlined text-lg">error</span>
+          {{ errorMessage() }}
+        </div>
+        }
+
+        <!-- Actions -->
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" (click)="closeModal()"
+            class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-sm transition-colors cursor-pointer">
+            Cancelar
+          </button>
+          <button id="btn-salvar-aposta" type="submit" [disabled]="isSaving()"
+            class="px-6 py-2.5 rounded-xl bg-[#321764] hover:bg-[#25104d] text-white font-semibold text-sm shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer">
+            @if (isSaving()) {
+            <span class="material-symbols-outlined text-base animate-spin">progress_activity</span>
+            Salvando...
+            } @else {
+            {{ isEditMode() ? 'Salvar alterações' : 'Cadastrar aposta' }}
+            }
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+  }
+</div>
