@@ -162,7 +162,7 @@ Each requirement gets a unique ID for tracking across design, tasks, and validat
 | -------------- | ----- | ----- | ------ |
 | JDF-01 | P1: Listagem, Cadastro e Filtros de Apostas (Concursos) | Execute | Implementing |
 | JDF-02 | P1: CRUD de Apostas, Bolão e Upload de Comprovante | Execute | Implementing |
-| JDF-03 | P1: Tela de Detalhe da Aposta (`/jogos-de-fe/:id`) | Tasks | In Tasks |
+| JDF-03 | P1: Tela de Detalhe da Aposta (`/jogos-de-fe/:id`) | Execute | Implementing |
 | JDF-04 | P1: Gestão de Volantes com Entrada Híbrida e Validação por Modalidade | Execute | Implementing |
 | JDF-05 | P1: Campos Extras de Modalidades Caixa e Modalidade `Outro` Livre | Execute | Implementing |
 | JDF-06 | P1: Conferência Manual Assistida, Destaque de Acertos e Status | Execute | Implementing |

@@ -217,12 +217,12 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Exibe detalhes completos da aposta, estado de erro `"Aposta não encontrada."` para ID inválido e resumo financeiro respeitando `showValues`
-- [ ] Modal de volante valida regras por modalidade antes de salvar e atualiza `valorTotalVolantes`
-- [ ] Modal de resultado suporta todas as modalidades (incluindo 2 sorteios na Dupla Sena, extras e toggle premiado/valor em `Outro`), salva, edita e desfaz resultado
-- [ ] Lista de volantes destaca em verde dezenas/extras acertados e exibe contagem de acertos recalculada mesmo ao editar volantes após conferência
-- [ ] Gate check passes: `npx ng test --watch=false`
-- [ ] Test count: ≥ 12 testes unitários em `jogo-fe-detalhe.component.spec.ts`
+- [x] Exibe detalhes completos da aposta, estado de erro `"Aposta não encontrada."` para ID inválido e resumo financeiro respeitando `showValues`
+- [x] Modal de volante valida regras por modalidade antes de salvar e atualiza `valorTotalVolantes`
+- [x] Modal de resultado suporta todas as modalidades (incluindo 2 sorteios na Dupla Sena, extras e toggle premiado/valor em `Outro`), salva, edita e desfaz resultado
+- [x] Lista de volantes destaca em verde dezenas/extras acertados e exibe contagem de acertos recalculada mesmo ao editar volantes após conferência
+- [x] Gate check passes: `npx ng test --watch=false`
+- [x] Test count: ≥ 12 testes unitários em `jogo-fe-detalhe.component.spec.ts` (12 passed)
 
 **Tests**: unit
 **Gate**: quick
