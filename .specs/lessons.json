@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 4,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "ac_gap::test component empty states explicitly in unit specs not only populated list fixtures",
+      "text": "Test component empty states explicitly in unit specs, not only populated list fixtures",
+      "signal": "ac_gap",
+      "scope": "angular-components",
+      "status": "candidate",
+      "features": [
+        "jogos-de-fe"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "AC 1.1 (jogos-de-fe.component.spec.ts) (angular-components)"
+      ],
+      "created": "2026-12-28T13:42:48Z",
+      "last_seen": "2026-12-28T13:42:48Z"
+    },
+    {
+      "id": "L-002",
+      "key": "ac_gap::test modal edit flows in components for both pre fill state and update submission not only create flows",
+      "text": "Test modal edit flows in components for both pre-fill state and update submission, not only create flows",
+      "signal": "ac_gap",
+      "scope": "angular-components",
+      "status": "candidate",
+      "features": [
+        "jogos-de-fe"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "AC 1.3, AC 3.4 (jogos-de-fe.component.spec.ts, jogo-fe-detalhe.component.spec.ts) (angular-components)"
+      ],
+      "created": "2026-12-28T13:42:48Z",
+      "last_seen": "2026-12-28T13:42:48Z"
+    },
+    {
+      "id": "L-003",
+      "key": "ac_gap::add explicit unit tests for every edge case listed in spec md including cross mode data preservation",
+      "text": "Add explicit unit tests for every edge case listed in spec.md, including cross-mode data preservation",
+      "signal": "ac_gap",
+      "scope": "domain-utils",
+      "status": "candidate",
+      "features": [
+        "jogos-de-fe"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "Edge Case 7 (jogos-de-fe.utils.spec.ts) (domain-utils)"
+      ],
+      "created": "2026-12-28T13:42:48Z",
+      "last_seen": "2026-12-28T13:42:48Z"
+    }
+  ]
+}
