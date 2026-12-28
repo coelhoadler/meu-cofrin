@@ -38,6 +38,7 @@ export class TourService {
               <li><b>Investimentos</b>: Controle seus investimentos.</li>
               <li><b>Categorias</b>: Cadastro de categorias.</li>
               <li><b>Meus desejos</b>: Gerencie seus desejos e tenha controle do melhor preço.</li>
+              <li><b>Jogos de fé</b>: Cadastre suas apostas, guarde suas dezenas e confira seus acertos.</li>
               <li><b>Apoiar projeto</b>: Doação para o projeto.</li>
               <li><b>Meu perfil</b>: Dados do usuário e configurações do app.</li>
               <li><b>Fale conosco</b>: Contato com o suporte.</li>
