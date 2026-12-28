@@ -164,11 +164,11 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Digitar/colar números seleciona automaticamente as bolinhas na grade visual e clicar na grade sincroniza os chips/seleção
-- [ ] Renderiza corretamente grade padrão (01–60 etc.), grade 7 colunas (`Super Sete`), Trevos (`+Milionária`), seletor de Mês (`Dia de Sorte`), input Time do Coração (`Timemania`) e modo livre (`Outro`)
-- [ ] Responsivo e compatível com Dark Mode (`.dark`)
-- [ ] Gate check passes: `npx ng test --watch=false`
-- [ ] Test count: ≥ 8 testes unitários em `volante-picker.component.spec.ts`
+- [x] Digitar/colar números seleciona automaticamente as bolinhas na grade visual e clicar na grade sincroniza os chips/seleção
+- [x] Renderiza corretamente grade padrão (01–60 etc.), grade 7 colunas (`Super Sete`), Trevos (`+Milionária`), seletor de Mês (`Dia de Sorte`), input Time do Coração (`Timemania`) e modo livre (`Outro`)
+- [x] Responsivo e compatível com Dark Mode (`.dark`)
+- [x] Gate check passes: `npx ng test --watch=false`
+- [x] Test count: ≥ 8 testes unitários em `volante-picker.component.spec.ts` (8 passed)
 
 **Tests**: unit
 **Gate**: quick
