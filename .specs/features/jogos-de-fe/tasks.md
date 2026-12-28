@@ -134,13 +134,13 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Todas as operações verificam usuário autenticado via `AuthService.getCurrentUserAsync()`
-- [ ] `getApostas` consulta `users/{uid}/jogosDeFe` ordenado por `criadoEm` desc
-- [ ] `addVolante`/`updateVolante`/`removeVolante` geram IDs únicos (`crypto.randomUUID()`) e atualizam `valorTotalVolantes`
-- [ ] `registrarResultado` e `desfazerResultado` persistem/removem `resultado` com `serverTimestamp()` e `deleteField()`
-- [ ] Falha ao deletar imagem no Storage loga aviso sem interromper exclusão do documento
-- [ ] Gate check passes: `npx ng test --watch=false`
-- [ ] Test count: ≥ 10 testes unitários em `jogo-fe.service.spec.ts`
+- [x] Todas as operações verificam usuário autenticado via `AuthService.getCurrentUserAsync()`
+- [x] `getApostas` consulta `users/{uid}/jogosDeFe` ordenado por `criadoEm` desc
+- [x] `addVolante`/`updateVolante`/`removeVolante` geram IDs únicos (`crypto.randomUUID()`) e atualizam `valorTotalVolantes`
+- [x] `registrarResultado` e `desfazerResultado` persistem/removem `resultado` com `serverTimestamp()` e `deleteField()`
+- [x] Falha ao deletar imagem no Storage loga aviso sem interromper exclusão do documento
+- [x] Gate check passes: `npx ng test --watch=false`
+- [x] Test count: ≥ 10 testes unitários em `jogo-fe.service.spec.ts` (11 passed)
 
 **Tests**: unit
 **Gate**: quick
