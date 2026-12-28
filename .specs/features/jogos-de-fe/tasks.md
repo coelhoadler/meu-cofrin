@@ -107,12 +107,12 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Parsing suporta separadores espaço, vírgula, ponto e vírgula e hífen com deduplicação automática
-- [ ] Validação cobre todas as 9 modalidades Caixa (quantidade, intervalo, trevos, 7 colunas Super Sete) e `Outro` livre
-- [ ] Conferência calcula acertos corretamente (incluindo Dupla Sena 1º/2º sorteio, `+Milionária` trevos, `Dia de Sorte` mês, `Timemania` time, `Super Sete` posicional)
-- [ ] Custo efetivo prioriza `valorCota` quando `isBolao` com cota informada e faz fallback para `valorTotalVolantes`
-- [ ] Testes unitários cobrindo todas as modalidades e edge cases passam (`npx ng test --watch=false`)
-- [ ] Test count: ≥ 20 testes unitários em `jogos-de-fe.utils.spec.ts`
+- [x] Parsing suporta separadores espaço, vírgula, ponto e vírgula e hífen com deduplicação automática
+- [x] Validação cobre todas as 9 modalidades Caixa (quantidade, intervalo, trevos, 7 colunas Super Sete) e `Outro` livre
+- [x] Conferência calcula acertos corretamente (incluindo Dupla Sena 1º/2º sorteio, `+Milionária` trevos, `Dia de Sorte` mês, `Timemania` time, `Super Sete` posicional)
+- [x] Custo efetivo prioriza `valorCota` quando `isBolao` com cota informada e faz fallback para `valorTotalVolantes`
+- [x] Testes unitários cobrindo todas as modalidades e edge cases passam (`npx ng test --watch=false`)
+- [x] Test count: ≥ 20 testes unitários em `jogos-de-fe.utils.spec.ts` (24 passed)
 
 **Tests**: unit
 **Gate**: quick

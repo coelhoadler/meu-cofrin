@@ -163,10 +163,10 @@ Each requirement gets a unique ID for tracking across design, tasks, and validat
 | JDF-01 | P1: Listagem, Cadastro e Filtros de Apostas (Concursos) | Execute | Implementing |
 | JDF-02 | P1: CRUD de Apostas, Bolão e Upload de Comprovante | Tasks | In Tasks |
 | JDF-03 | P1: Tela de Detalhe da Aposta (`/jogos-de-fe/:id`) | Tasks | In Tasks |
-| JDF-04 | P1: Gestão de Volantes com Entrada Híbrida e Validação por Modalidade | Tasks | In Tasks |
+| JDF-04 | P1: Gestão de Volantes com Entrada Híbrida e Validação por Modalidade | Execute | Implementing |
 | JDF-05 | P1: Campos Extras de Modalidades Caixa e Modalidade `Outro` Livre | Execute | Implementing |
-| JDF-06 | P1: Conferência Manual Assistida, Destaque de Acertos e Status | Tasks | In Tasks |
-| JDF-07 | P1: Resumo Financeiro Reativo e Máscara de Privacidade (`showValues`) | Tasks | In Tasks |
+| JDF-06 | P1: Conferência Manual Assistida, Destaque de Acertos e Status | Execute | Implementing |
+| JDF-07 | P1: Resumo Financeiro Reativo e Máscara de Privacidade (`showValues`) | Execute | Implementing |
 | JDF-08 | P1: Isolamento Firestore/Storage, Menu Lateral e Limpeza no `UserDataService` | Tasks | In Tasks |
 
 **Coverage:** 8 total, 8 mapped to tasks, 0 unmapped
