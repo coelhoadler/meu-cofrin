@@ -271,8 +271,8 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Rotas `jogos-de-fe` e `jogos-de-fe/:id` configuradas com `loadComponent` e títulos `Meu Cofrin | Jogos de Fé` e `Meu Cofrin | Detalhes da Aposta`
-- [ ] Gate check passes: `npm run build`
+- [x] Rotas `jogos-de-fe` e `jogos-de-fe/:id` configuradas com `loadComponent` e títulos `Meu Cofrin | Jogos de Fé` e `Meu Cofrin | Detalhes da Aposta`
+- [x] Gate check passes: `npm run build`
 
 **Tests**: none
 **Gate**: build
