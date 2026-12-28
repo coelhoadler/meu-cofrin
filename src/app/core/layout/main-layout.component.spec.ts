@@ -140,4 +140,10 @@ describe('MainLayoutComponent', () => {
     await component.logout();
     expect(clearSpy).toHaveBeenCalled();
   });
+
+  it('deve exibir o item "Jogos de fé" no menu lateral apontando para /jogos-de-fe', () => {
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a[href="/jogos-de-fe"]');
+    expect(link).toBeTruthy();
+    expect(link?.textContent).toContain('Jogos de fé');
+  });
 });

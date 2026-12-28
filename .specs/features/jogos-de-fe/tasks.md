@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/jogos-de-fe/design.md`
-**Status**: In Progress
+**Status**: Done
 
 ---
 
@@ -294,10 +294,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Item `Jogos de fé` visível no menu lateral (expandido, colapsado e mobile) navegando para `/jogos-de-fe`
-- [ ] `node scripts/material-symbols.mjs --check` passa com 0 ícones faltando
-- [ ] `npm run build && npx ng test --watch=false` passam com 0 erros
-- [ ] Validação no navegador confirma fluxos CRUD, volantes, conferência de acertos, Dark Mode, responsividade (mobile/desktop), máscara `showValues` e 0 erros no console
+- [x] Item `Jogos de fé` visível no menu lateral (expandido, colapsado e mobile) navegando para `/jogos-de-fe`
+- [x] `node scripts/material-symbols.mjs --check` passa com 0 ícones faltando (139 ícones)
+- [x] `npm run build && npx ng test --watch=false` passam com 0 erros (38 arquivos, 253 testes)
+- [x] Validação no navegador confirma fluxos CRUD, volantes, conferência de acertos, Dark Mode, responsividade (mobile/desktop), máscara `showValues` e 0 erros no console
 
 **Tests**: unit
 **Gate**: build
