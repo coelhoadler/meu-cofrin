@@ -246,10 +246,10 @@ T8 → T9
 
 **Done when**:
 
-- [ ] `userSubcollections` contém `jogosDeFe: []`
-- [ ] `user-data.service.spec.ts` valida remoção de documentos em `users/u1/jogosDeFe`
-- [ ] Gate check passes: `npx ng test --watch=false`
-- [ ] Test count: testes existentes + validação de `jogosDeFe` passando sem regressões
+- [x] `userSubcollections` contém `jogosDeFe: []`
+- [x] `user-data.service.spec.ts` valida remoção de documentos em `users/u1/jogosDeFe`
+- [x] Gate check passes: `npx ng test --watch=false`
+- [x] Test count: testes existentes + validação de `jogosDeFe` passando sem regressões (252 passed)
 
 **Tests**: unit
 **Gate**: quick

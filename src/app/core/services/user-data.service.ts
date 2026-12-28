@@ -81,6 +81,7 @@ export class UserDataService {
     resumosMensais: [],
     categorias: [],
     desejos: [],
+    jogosDeFe: [],
     passkeys: [],
     investimentos: ['registros']
   };
